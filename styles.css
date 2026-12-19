@@ -86,6 +86,21 @@ select{appearance:none;padding-inline-end:2rem;background-image:url("data:image/
 .panel-title p{margin-top:.25rem;text-align:right}
 .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
 .form-grid .wide{grid-column:1/-1}
+.field-label{display:block;font-weight:700;margin-bottom:.33rem}
+.calculator-indication{font-size:.85rem;color:var(--muted);margin-bottom:.55rem}
+.dose-card .calculator-indication{text-align:center;margin:0 0 .25rem}
+.strength-picker summary{display:flex;align-items:center;justify-content:space-between;gap:.6rem;
+  list-style:none;min-height:3rem;padding:.55rem .7rem;background:#edf5f1;color:var(--ink);
+  border:1px solid #aec8bd;border-radius:.72rem;cursor:pointer}
+.strength-picker summary::-webkit-details-marker{display:none}
+.strength-picker summary::after{content:"";width:.5rem;height:.5rem;margin-inline-end:.16rem;
+  border:solid var(--teal);border-width:0 2px 2px 0;transform:rotate(45deg);flex:none}
+.strength-picker[open] summary::after{transform:rotate(225deg)}
+.strength-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.38rem;margin-top:.4rem}
+.strength-options button{min-height:2.75rem;padding:.32rem .35rem;white-space:normal;
+  color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:.6rem}
+.strength-options button:hover,.strength-options button[aria-pressed="true"]{background:var(--mint);border-color:var(--teal)}
+@media(max-width:360px){.strength-options{grid-template-columns:1fr}}
 fieldset{min-inline-size:0;margin:0;padding:0;border:0}
 .age-fields>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(5rem,.9fr);gap:.3rem}
 .age-fields legend{padding:0}

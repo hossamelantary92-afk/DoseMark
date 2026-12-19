@@ -176,25 +176,52 @@ function medicineHeading(med, route) {
 const format = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2, useGrouping: false });
 const amount = value => `<bdi dir="ltr">${format.format(value)}</bdi>`;
 const latin = value => `<bdi dir="ltr" class="numeric-unit">${value}</bdi>`;
-const strengthText = ({ mg, ml }) => `${mg} mg / ${ml} mL`;
+function strengthText({ mg, secondMg, ml }) {
+  return `${mg}${secondMg ? `/${secondMg}` : ""} mg / ${ml} mL`;
+}
 
-function children(med) {
+function strengthPicker(strengths, open) {
+  if (strengths.length === 1) {
+    return `<label class="wide">التركيز على العبوة<select name="strength" dir="ltr" required>
+      <option value="" dir="rtl">اختار التركيز</option>
+      <option value="0">${strengthText(strengths[0])}</option>
+    </select></label>`;
+  }
+  return `<div class="wide">
+    <span class="field-label" id="strength-label">التركيز على العبوة</span>
+    <input type="hidden" name="strength" value="">
+    <details class="strength-picker"${open ? " open" : ""}>
+      <summary aria-labelledby="strength-label strength-selected">
+        <span id="strength-selected">اختار التركيز</span>
+      </summary>
+      <div class="strength-options">${strengths.map((item, i) => `
+        <button type="button" data-strength="${i}" aria-pressed="false" dir="ltr">${strengthText(item)}</button>`).join("")}
+      </div>
+    </details>
+  </div>`;
+}
+
+function children(med, openStrength) {
   if (!med) return picker("children");
   const rule = med.pediatric;
+  const schedules = rule.regimens?.filter(item => item.label) ?? [];
+  const weightRequired = rule.requiresMeasuredWeight ? " required" : "";
   main.innerHTML = `${medicineHeading(med, "children")}
     <div class="workspace clinical-workspace">
       <section class="panel entry-panel" aria-label="بيانات الجرعة">
         <form id="child-form" autocomplete="off">
+          ${rule.indication || rule.regimens?.some(item => item.indication) ? `<p class="calculator-indication" id="calculator-indication" aria-live="polite"${rule.indication ? "" : " hidden"}>${rule.indication ?? ""}</p>` : ""}
           <div class="form-grid">
+            ${strengthPicker(rule.strengths, openStrength)}
             <fieldset class="age-fields"><legend>العمر</legend><div>
               <input name="age" aria-label="العمر" inputmode="numeric" placeholder="مثال 4">
               <select name="ageUnit" aria-label="وحدة العمر"><option value="years">سنة</option><option value="months">شهر</option></select>
             </div></fieldset>
-            <label>وزن مقاس (كجم)<input name="weight" inputmode="decimal" placeholder="لو متاح"></label>
-            <label class="wide">التركيز على العبوة<select name="strength" dir="ltr" required>
-              <option value="" dir="rtl">اختار التركيز</option>${rule.strengths.map((item, i) =>
-                `<option value="${i}" dir="ltr">⁦${strengthText(item)}⁩</option>`).join("")}
-            </select></label>
+            ${rule.doseBands ? "" : `<label>وزن مقاس (كجم)<input name="weight" inputmode="decimal" placeholder="${rule.requiresMeasuredWeight ? "الوزن الفعلي" : "لو متاح"}"${weightRequired}></label>`}
+            ${schedules.length ? `<label class="wide">التكرار في الروشتة<select name="schedule" required>
+              <option value="">اختار التكرار</option>${schedules.map((item, index) =>
+                `<option value="${index}">${item.label}</option>`).join("")}
+            </select></label>` : ""}
           </div>
           <div id="estimate" class="estimate" aria-live="polite" hidden></div>
           <button type="submit" class="primary-button">احسب</button>
@@ -211,10 +238,10 @@ function children(med) {
         </details>
       </section>
     </div>`;
-  bindCalculator(rule);
+  bindCalculator(rule, schedules);
 }
 
-function bindCalculator(rule) {
+function bindCalculator(rule, schedules) {
   const form = document.querySelector("#child-form");
   const fields = form.elements;
   const estimate = document.querySelector("#estimate");
@@ -222,6 +249,8 @@ function bindCalculator(rule) {
   const output = document.querySelector("#dose-output");
   const details = document.querySelector("#dose-details");
   const detailsBody = document.querySelector("#dose-details-body");
+  const concentrations = form.querySelector(".strength-picker");
+  const indication = form.querySelector("#calculator-indication");
 
   function ageMonths() {
     const value = readNumber(fields.age.value);
@@ -229,9 +258,8 @@ function bindCalculator(rule) {
   }
 
   function refresh() {
-    const value = estimatedWeight(ageMonths());
-    const hasMeasured = fields.weight.value.trim() !== "";
-    estimate.hidden = value === null || hasMeasured;
+    const value = !rule.doseBands && !rule.requiresMeasuredWeight ? estimatedWeight(ageMonths()) : null;
+    estimate.hidden = value === null || Boolean(fields.weight?.value.trim());
     estimate.innerHTML = estimate.hidden ? "" : `<span>وزن تقديري</span><strong>${amount(value)} كجم</strong>`;
     resultPanel.hidden = true;
     output.innerHTML = "";
@@ -251,45 +279,98 @@ function bindCalculator(rule) {
     }
   }
 
+  if (concentrations) {
+    const summary = concentrations.querySelector("summary");
+    const selected = concentrations.querySelector("#strength-selected");
+    const options = concentrations.querySelectorAll("[data-strength]");
+    concentrations.addEventListener("click", event => {
+      const option = event.target.closest("[data-strength]");
+      if (!option) return;
+      fields.strength.value = option.dataset.strength;
+      selected.textContent = option.textContent;
+      selected.dir = "ltr";
+      options.forEach(item => item.setAttribute("aria-pressed", String(item === option)));
+      if (indication && !rule.indication) {
+        const selectedRule = rule.regimens.find(item => item.strengthIndexes?.includes(Number(option.dataset.strength)));
+        indication.textContent = selectedRule?.indication ?? "";
+        indication.hidden = !indication.textContent;
+      }
+      concentrations.open = false;
+      summary.focus({ preventScroll: true });
+      refresh();
+    });
+    concentrations.addEventListener("keydown", event => {
+      if (event.key !== "Escape" || !concentrations.open) return;
+      concentrations.open = false;
+      summary.focus({ preventScroll: true });
+    });
+  }
+
   form.addEventListener("input", refresh);
   form.addEventListener("submit", event => {
     event.preventDefault();
-    const age = ageMonths();
-    const usesEstimatedWeight = fields.weight.value.trim() === "";
-    const weight = usesEstimatedWeight ? estimatedWeight(age) : readNumber(fields.weight.value);
-    const selectedStrength = fields.strength.value;
-    const strength = selectedStrength === "" ? null : rule.strengths[Number(selectedStrength)];
-    if (!Number.isInteger(age) || age < rule.minAgeMonths || age > rule.maxAgeMonths) {
-      present(alertBox("warning", "تأكّد من العمر", "الحاسبة الحالية من سنتين لحد نهاية عمر 12 سنة."));
-      return;
-    }
+    const index = fields.strength.value;
+    const strength = index === "" ? null : rule.strengths[Number(index)];
     if (!strength) {
-      present(alertBox("warning", "اختار التركيز", "راجع التركيز المكتوب على العبوة."));
+      if (concentrations) {
+        concentrations.open = true;
+        concentrations.querySelector("[data-strength]").focus();
+      } else fields.strength.focus();
       return;
     }
-    if (!Number.isFinite(weight) || weight <= 0 || weight > 150) {
+    const strengthRule = rule.regimens?.find(item => item.strengthIndexes?.includes(Number(index)));
+    const schedule = fields.schedule ? schedules[Number(fields.schedule.value)] : undefined;
+    const selectedRule = { ...rule, ...strengthRule, ...schedule };
+    const age = ageMonths();
+    if (!Number.isInteger(age) || age < selectedRule.minAgeMonths || age > selectedRule.maxAgeMonths) {
+      const minAge = selectedRule.minAgeMonths < 12
+        ? `${amount(selectedRule.minAgeMonths)} شهور`
+        : `${amount(selectedRule.minAgeMonths / 12)} سنة`;
+      present(alertBox("warning", "تأكّد من العمر", `الحساب متاح من ${minAge} لحد نهاية عمر 12 سنة.`));
+      return;
+    }
+
+    const usesEstimatedWeight = Boolean(fields.weight) && fields.weight.value.trim() === "";
+    const weight = usesEstimatedWeight ? estimatedWeight(age) : readNumber(fields.weight?.value);
+    if (!rule.doseBands && (!Number.isFinite(weight) || weight <= 0 || weight > 150)) {
       present(alertBox("warning", "تأكّد من الوزن", "اكتب الوزن المقاس بالكيلو."));
       return;
     }
-    const result = pediatricDose(rule, weight, strength);
-    const volume = measurableVolume(result.ml, rule.volumeIncrementMl);
+    if (weight < selectedRule.minWeight || weight > selectedRule.maxWeight || weight >= selectedRule.maxWeightExclusive) {
+      present(alertBox("warning", "راجع جرعة الروشتة", "الوزن خارج نطاق الحساب للتركيز ده. راجع النشرة."));
+      return;
+    }
+    const result = pediatricDose(selectedRule, age, weight, strength);
+    const volume = measurableVolume(result.ml, selectedRule.volumeIncrementMl);
+    if (volume < 0.01) {
+      present(alertBox("warning", "تأكّد من البيانات", "راجع الوزن والتركيز لتحديد جرعة قابلة للقياس."));
+      return;
+    }
+    const count = selectedRule.dosesPerDay ?? selectedRule.maxDoses;
+    const basis = selectedRule.doseBands ? `${format.format(result.mg)} mg/dose`
+      : selectedRule.mgPerKgPerDay ? `${selectedRule.mgPerKgPerDay} mg/kg/day`
+        : `${selectedRule.mgPerKg} mg/kg/dose`;
+    const interval = selectedRule.intervalHours;
+    const cap = `${latin(format.format(result.dailyMg) + " mg")} ${count > 2 ? `· ${amount(count)} جرعات` : ""}`;
+    const lastLabel = selectedRule.mgPerKgPerDay ? "الإجمالي اليومي" : "الحد اليومي";
     present(`<div class="dose-summary">
         <span>تركيز العبوة ${latin(strengthText(strength))}</span>
-        ${usesEstimatedWeight ? "" : `<span class="pill">وزن مقاس ${amount(weight)} كجم</span>`}
       </div>
       <div class="dose-metrics">
         <div class="dose-volume" dir="ltr">${amount(volume)} <span>mL</span></div>
         <p class="dose-equivalent">الجرعة الأساسية ${latin(format.format(result.mg) + " mg")}</p>
       </div>
+      ${strengthRule?.indication ? `<p class="calculator-indication">${strengthRule.indication}</p>` : ""}
       <div class="dose-schedule">
-        <p class="dose-interval">كل <strong>${latin(rule.intervalHours.join("-"))} ساعات</strong><span>عند الحاجة</span></p>
+        <p class="dose-interval">كل <strong>${latin(interval.join("-"))} ${interval.length > 1 ? "ساعات" : "ساعة"}</strong>${selectedRule.asNeeded ? "<span>عند الحاجة</span>" : ""}</p>
         <dl class="dose-facts">
-          <div><dt>قاعدة الجرعة</dt><dd>${latin(format.format(rule.mgPerKg) + " mg/kg/dose")}</dd></div>
-          <div><dt>الحد اليومي</dt><dd>${latin(format.format(rule.maxMgPerKgPerDay) + " mg/kg/day")}</dd>
-          <dd class="dose-cap">${amount(rule.maxDoses)} جرعات · ${latin(format.format(result.dailyMg) + " mg")}</dd></div>
+          <div><dt>قاعدة الجرعة</dt><dd>${latin(basis)}</dd></div>
+          <div><dt>${lastLabel}</dt><dd>${selectedRule.maxMgPerKgPerDay ? latin(selectedRule.maxMgPerKgPerDay + " mg/kg/day") : cap}</dd>
+          ${selectedRule.maxMgPerKgPerDay ? `<dd class="dose-cap">${cap}</dd>` : ""}</div>
         </dl>
       </div>`, `${usesEstimatedWeight ? '<p class="result-note">أكّد الوزن المقاس قبل الصرف.</p>' : ""}
-      ${sourceLinks(rule.references.slice(0, 1))}`);
+      ${selectedRule.notes ? `<p class="result-note">${selectedRule.notes}</p>` : ""}
+      ${sourceLinks(selectedRule.references.slice(0, 1))}`);
   });
 }
 
@@ -356,7 +437,7 @@ function savedDrugs() {
 
 function referencesPage() {
   main.innerHTML = `${pageHeading("المصادر", "مصادر توصيات بطاقات الأدوية.", "book")}
-    <div class="workspace"><section class="panel"><h2>جرعات الأطفال</h2>${sourceLinks(["paed", "sfda", "apls", "weight"])}</section>
+    <div class="workspace"><section class="panel"><h2>جرعات الأطفال</h2>${sourceLinks(["paed", "sfda", "weight", "rchIbu", "usCoAmoxiclav", "usAugmentinES", "usCefixime", "usCefdinir", "usAzithro", "usCetirizine", "usLoratadine"])}</section>
     <section class="panel"><h2>الحمل والرضاعة</h2>${sourceLinks(["tgaPara", "tga", "panadol", "brufen", "fdaNsaid", "bumpsIbu", "lactPara", "lactIbu", "spsIbu"])}</section></div>`;
 }
 
@@ -367,7 +448,7 @@ function render() {
   if (screen === "children" && !med?.pediatric) med = undefined;
   if (screen === "maternal" && !med?.pregnancy && !med?.lactation) med = undefined;
   navState(screen);
-  if (screen === "children") children(med);
+  if (screen === "children") children(med, Boolean(previousHash && previousHash !== location.hash));
   else if (screen === "maternal") maternal(med);
   else if (screen === "saved") savedDrugs();
   else if (screen === "references") referencesPage();
@@ -375,7 +456,8 @@ function render() {
   main.dataset.screen = screen;
   if (previousHash && previousHash !== location.hash) {
     window.scrollTo({ top: 0, behavior: "instant" });
-    main.focus({ preventScroll: true });
+    const focus = main.querySelector(".strength-picker[open] summary") ?? main;
+    focus.focus({ preventScroll: true });
   }
   if (screen === "maternal" && mode === "lactation") {
     document.querySelector("#lactation-card")?.scrollIntoView({ block: "start" });

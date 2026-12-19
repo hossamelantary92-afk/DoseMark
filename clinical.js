@@ -1,7 +1,6 @@
 "use strict";
 
 const references = {
-  apls: { title: "NSW • معادلات APLS لتقدير الوزن", url: "https://www.connectivity.org.au/wp-content/uploads/2021/09/NSW-Rural-Paediatric-Emergency-Clinical-Guidelines-Third-Edition-GL2021_011.pdf#page=16" },
   weight: { title: "NSW Health • استخدام الوزن المقاس", url: "https://cec.health.nsw.gov.au/therapeutics-safety/resources/weight-based-medicine-dosing" },
   paed: { title: "bpacnz • جرعات Paracetamol للأطفال", url: "https://bpac.org.nz/2018/paracetamol.aspx" },
   sfda: { title: "الهيئة السعودية للغذاء والدواء • التحقق من التركيز", url: "https://www.sfda.gov.sa/sites/default/files/2025-10/Paracetamol%20SFDA%20Drug%20Safety%20Communication.pdf" },
@@ -13,7 +12,15 @@ const references = {
   bumpsIbu: { title: "BUMPS • Ibuprofen في الحمل", url: "https://www.medicinesinpregnancy.org/leaflets-a-z/ibuprofen/" },
   lactPara: { title: "LactMed • Paracetamol والرضاعة", url: "https://www.ncbi.nlm.nih.gov/books/NBK501194/" },
   lactIbu: { title: "LactMed • Ibuprofen والرضاعة", url: "https://www.ncbi.nlm.nih.gov/books/NBK500986/" },
-  spsIbu: { title: "NHS SPS • مضادات الالتهاب والرضاعة", url: "https://www.sps.nhs.uk/articles/using-nsaids-during-breastfeeding/" }
+  spsIbu: { title: "NHS SPS • مضادات الالتهاب والرضاعة", url: "https://www.sps.nhs.uk/articles/using-nsaids-during-breastfeeding/" },
+  rchIbu: { title: "RCH Melbourne • Ibuprofen للألم الحاد", url: "https://www.rch.org.au/clinicalguide/guideline_index/Acute_pain_management/" },
+  usCoAmoxiclav: { title: "DailyMed (الولايات المتحدة) • Amoxicillin/Clavulanate", url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ab1dbe70-696f-4ff9-a0c7-7406bff590ae" },
+  usAugmentinES: { title: "FDA (الولايات المتحدة) • Augmentin ES-600", url: "https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/050755s032lbl.pdf" },
+  usCefixime: { title: "DailyMed (الولايات المتحدة) • Suprax", url: "https://www.dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=655a59ba-08e9-51d4-e053-2991aa0aef34&type=display" },
+  usCefdinir: { title: "DailyMed (الولايات المتحدة) • Cefdinir", url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0eeac6df-bad7-413e-8b41-0660f3a99373" },
+  usCetirizine: { title: "DailyMed (الولايات المتحدة) • Children's Zyrtec", url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9d8e78ea-af98-4f7c-8db5-044b49582f80" },
+  usAzithro: { title: "DailyMed (الولايات المتحدة) • Zithromax", url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=db52b91e-79f7-4cc1-9564-f2eee8e31c45" },
+  usLoratadine: { title: "FDA (الولايات المتحدة) • Claritin Oral Solution", url: "https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/020641Orig1s048lbl.pdf" }
 };
 
 const medicines = [
@@ -27,6 +34,7 @@ const medicines = [
       { name: "Fevadol", aliases: ["فيفادول"] },
       { name: "Tylenol", aliases: [] },
       { name: "Calpol", aliases: [] },
+      { name: "Cetal", aliases: ["سيتال"] },
       { name: "Adol", aliases: ["أدول"] }
     ],
     pediatric: {
@@ -43,6 +51,7 @@ const medicines = [
       maxMgPerDay: 4000,
       maxDoses: 4,
       intervalHours: [4, 6],
+      asNeeded: true,
       references: ["paed", "sfda"]
     },
     pregnancy: {
@@ -71,6 +80,22 @@ const medicines = [
       { name: "Nurofen", aliases: ["نوروفين"] },
       { name: "Advil", aliases: ["ادفيل"] }
     ],
+    pediatric: {
+      indication: "ألم حاد",
+      strengths: [{ mg: 100, ml: 5 }],
+      minAgeMonths: 6,
+      maxAgeMonths: 155,
+      requiresMeasuredWeight: true,
+      mgPerKg: 10,
+      maxMgPerDose: 400,
+      maxMgPerKgPerDay: 30,
+      maxMgPerDay: 2400,
+      maxDoses: 3,
+      intervalHours: [6, 8],
+      asNeeded: true,
+      notes: "يُؤخذ مع الأكل. الجفاف أو مرض الكُلى يحتاج مراجعة قبل الاستخدام.",
+      references: ["rchIbu"]
+    },
     pregnancy: {
       category: "C",
       categoryProduct: "Brufen",
@@ -94,6 +119,155 @@ const medicines = [
       milk: "انتقاله للبن قليل جدًا. التوصية العامة هنا تخص الرضيع السليم مكتمل الحمل.",
       sources: ["lactIbu", "spsIbu"]
     }
+  },
+  {
+    id: "amoxicillin-clavulanate",
+    ar: "أموكسيسيلين كلافولانات",
+    en: "Amoxicillin/Clavulanate",
+    aliases: ["Co-amoxiclav", "Co Amoxiclav", "amoxicillin clavulanate"],
+    brands: [
+      { name: "Augmentin", aliases: ["أوجمنتين", "اوجمنتين"] },
+      { name: "Augmentin ES-600", aliases: ["Augmentin ES", "ES-600"] }
+    ],
+    pediatric: {
+      strengths: [
+        { mg: 200, secondMg: 28.5, ml: 5 },
+        { mg: 400, secondMg: 57, ml: 5 },
+        { mg: 600, secondMg: 42.9, ml: 5 }
+      ],
+      requiresMeasuredWeight: true,
+      minAgeMonths: 3,
+      maxAgeMonths: 155,
+      regimens: [
+        {
+          indication: "التهاب الأذن الوسطى الحاد",
+          strengthIndexes: [0, 1],
+          maxWeightExclusive: 40,
+          mgPerKgPerDay: 45,
+          dosesPerDay: 2,
+          intervalHours: [12],
+          notes: "الحساب على أساس Amoxicillin. مدة علاج التهاب الأذن في النشرة 10 أيام.",
+          references: ["usCoAmoxiclav"]
+        },
+        {
+          indication: "التهاب الأذن الوسطى المتكرر أو المستمر",
+          strengthIndexes: [2],
+          minWeight: 8,
+          maxWeight: 40,
+          mgPerKgPerDay: 90,
+          dosesPerDay: 2,
+          intervalHours: [12],
+          notes: "الحساب على أساس Amoxicillin. راجع شروط وصف ES-600 في النشرة. المدة للحالة دي 10 أيام.",
+          references: ["usAugmentinES"]
+        }
+      ]
+    }
+  },
+  {
+    id: "cefixime",
+    ar: "سيفيكسيم",
+    en: "Cefixime",
+    aliases: [],
+    brands: [{ name: "Suprax", aliases: ["سوبراكس"] }],
+    pediatric: {
+      indication: "التهاب الأذن الوسطى · المعلّق الفموي",
+      strengths: [{ mg: 100, ml: 5 }, { mg: 200, ml: 5 }],
+      minAgeMonths: 6,
+      maxAgeMonths: 155,
+      maxWeight: 45,
+      requiresMeasuredWeight: true,
+      mgPerKgPerDay: 8,
+      maxMgPerDay: 400,
+      references: ["usCefixime"],
+      notes: "راجع الجرعة مع الطبيب لو فيه قصور كُلوي.",
+      regimens: [
+        { label: "كل 24 ساعة", dosesPerDay: 1, intervalHours: [24] },
+        { label: "كل 12 ساعة", dosesPerDay: 2, intervalHours: [12] }
+      ]
+    }
+  },
+  {
+    id: "cefdinir",
+    ar: "سيفدينير",
+    en: "Cefdinir",
+    aliases: ["سيفدنير"],
+    brands: [{ name: "Omnicef", aliases: ["أومنيسيف", "اومنيسف"] }],
+    pediatric: {
+      indication: "التهاب الأذن الوسطى البكتيري الحاد",
+      strengths: [{ mg: 125, ml: 5 }, { mg: 250, ml: 5 }],
+      minAgeMonths: 6,
+      maxAgeMonths: 155,
+      requiresMeasuredWeight: true,
+      mgPerKgPerDay: 14,
+      maxMgPerDay: 600,
+      references: ["usCefdinir"],
+      regimens: [
+        { label: "كل 24 ساعة", dosesPerDay: 1, intervalHours: [24], notes: "المدة في النشرة 10 أيام. القصور الكُلوي له جرعة مختلفة." },
+        { label: "كل 12 ساعة", dosesPerDay: 2, intervalHours: [12], notes: "المدة في النشرة 5–10 أيام حسب الروشتة. القصور الكُلوي له جرعة مختلفة." }
+      ]
+    }
+  },
+  {
+    id: "azithromycin",
+    ar: "أزيثرومايسين",
+    en: "Azithromycin",
+    aliases: ["أزيثروميسين"],
+    brands: [{ name: "Zithromax", aliases: ["زيثروماكس", "زيسروماكس"] }],
+    pediatric: {
+      indication: "التهاب الأذن الوسطى الحاد أو الجيوب الأنفية البكتيري · نظام 3 أيام",
+      strengths: [{ mg: 100, ml: 5 }, { mg: 200, ml: 5 }],
+      minAgeMonths: 6,
+      maxAgeMonths: 155,
+      requiresMeasuredWeight: true,
+      mgPerKgPerDay: 10,
+      maxMgPerDay: 500,
+      dosesPerDay: 1,
+      intervalHours: [24],
+      notes: "الحساب للروشتة المكتوب فيها نظام 3 أيام. الأنظمة الأخرى لها حساب مختلف.",
+      references: ["usAzithro"]
+    }
+  },
+  {
+    id: "cetirizine",
+    ar: "سيتيريزين",
+    en: "Cetirizine",
+    aliases: [],
+    brands: [{ name: "Zyrtec", aliases: ["زيرتك", "زيرتيك"] }],
+    pediatric: {
+      indication: "أعراض حساسية الأنف · الجرعة المبدئية",
+      strengths: [{ mg: 1, ml: 1 }],
+      minAgeMonths: 24,
+      maxAgeMonths: 155,
+      dosesPerDay: 1,
+      intervalHours: [24],
+      doseBands: [
+        { maxAgeMonths: 71, mg: 2.5, maxMgPerDay: 5 },
+        { maxAgeMonths: 155, mg: 5, maxMgPerDay: 10 }
+      ],
+      notes: "الجرعات الأعلى حسب شدة الأعراض موضّحة في النشرة. راجع الجرعة في حالة مرض الكُلى أو الكبد.",
+      references: ["usCetirizine"]
+    }
+  },
+  {
+    id: "loratadine",
+    ar: "لوراتادين",
+    en: "Loratadine",
+    aliases: [],
+    brands: [{ name: "Claritin", aliases: ["Claritine", "كلاريتين", "كلاريتين شراب"] }],
+    pediatric: {
+      indication: "أعراض حساسية الأنف",
+      strengths: [{ mg: 5, ml: 5 }],
+      minAgeMonths: 24,
+      maxAgeMonths: 155,
+      dosesPerDay: 1,
+      intervalHours: [24],
+      doseBands: [
+        { maxAgeMonths: 71, mg: 5, maxMgPerDay: 5 },
+        { maxAgeMonths: 155, mg: 10, maxMgPerDay: 10 }
+      ],
+      notes: "مرض الكُلى أو الكبد يحتاج مراجعة الجرعة.",
+      references: ["usLoratadine"]
+    }
   }
 ];
 
@@ -106,18 +280,22 @@ function readNumber(value) {
 
 function estimatedWeight(months) {
   if (!Number.isInteger(months) || months < 1 || months > 155) return null;
-  if (months < 12) return 4 + months * 0.5;
-  const years = Math.floor(months / 12);
-  return years <= 5 ? 8 + 2 * years : 7 + 3 * years;
+  if (months < 12) return (months + 9) / 2;
+  return 8 + Math.floor(months / 12) * 2;
 }
 
-function pediatricDose(rule, weight, strength) {
-  const mg = Math.min(weight * rule.mgPerKg, rule.maxMgPerDose);
-  return {
-    mg,
-    ml: mg / (strength.mg / strength.ml),
-    dailyMg: Math.min(weight * rule.maxMgPerKgPerDay, rule.maxMgPerDay)
-  };
+function pediatricDose(rule, age, weight, strength) {
+  const band = rule.doseBands?.find(item => age <= item.maxAgeMonths);
+  const count = rule.dosesPerDay ?? rule.maxDoses;
+  const allowedDaily = Math.min(
+    rule.maxMgPerDay ?? Infinity,
+    rule.maxMgPerKgPerDay === undefined ? Infinity : weight * rule.maxMgPerKgPerDay
+  );
+  const dailyTarget = rule.mgPerKgPerDay === undefined ? undefined : weight * rule.mgPerKgPerDay;
+  const target = band?.mg ?? (dailyTarget === undefined ? weight * rule.mgPerKg : dailyTarget / count);
+  const mg = Math.min(target, rule.maxMgPerDose ?? Infinity, allowedDaily / count);
+  const dailyMg = band?.maxMgPerDay ?? Math.min(mg * count, allowedDaily);
+  return { mg, ml: mg / (strength.mg / strength.ml), dailyMg };
 }
 
 function measurableVolume(ml, increment) {
