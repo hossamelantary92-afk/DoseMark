@@ -118,6 +118,9 @@ const references = {
   edaCephradine: { title: "الهيئة المصرية للدواء • Cephradine", url: "https://www.edaegypt.gov.eg/media/pihdjlxg/eda-antimicrobial-formulary-15january23__compressed.pdf#page=223" },
   hpraCephradine: { title: "HPRA (أيرلندا) • Velosef", url: "https://assets.hpra.ie/products/Human/12750/LicenseSPC_PA0002-014-004_17052010221704.pdf" },
   basgFenistil: { title: "BASG (النمسا) • Fenistil Oral Drops", url: "https://medikamente.basg.gv.at/documents/12147__DOTC_GEBR_INFO.pdf#page=4" },
+  ukAlvedonSuppositories: { title: "UK SmPC • تحاميل Alvedon 60 و125 و250 mg", url: "https://www.medicines.org.uk/emc/product/100694/smpc" },
+  ieNurofenSuppositories: { title: "HPRA أيرلندا • تحاميل Nurofen 60 mg", url: "https://assets.hpra.ie/products/Human/23658/Licence_PA0979-032-007_15012025103121.pdf" },
+  deNurofenSuppositories: { title: "النشرة الألمانية • تحاميل Nurofen Junior 125 mg", url: "https://fachinformation.srz.de/pdf/reckittbenckiser/nurofenjunior125mgz%C3%A4pfchen.pdf" },
   ukVoltarol: { title: "UK SmPC • Voltarol 12.5 و25 mg Suppositories", url: "https://www.medicines.org.uk/emc/product/1044/smpc" },
   cpsOndansetron: { title: "Canadian Paediatric Society • Ondansetron في الطوارئ", url: "https://cps.ca/en/documents/position/oral-ondansetron" },
   usOndansetron: { title: "DailyMed • Ondansetron Oral Solution", url: "https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=68a4d845-0c1c-4867-bfca-c0fb11dc93cd" },
@@ -248,6 +251,50 @@ const medicines = [
       title: "من الخيارات المفضّلة عند الحاجة",
       milk: "انتقاله للبن قليل جدًا. التوصية العامة هنا تخص الرضيع السليم مكتمل الحمل.",
       sources: ["lactIbu", "spsIbu"]
+    }
+  },
+  {
+    id: "paracetamol-suppositories",
+    group: "pain",
+    groupOrder: 1.5,
+    ar: "باراسيتامول تحاميل",
+    en: "Paracetamol (Suppositories)",
+    aliases: ["acetaminophen suppositories", "باراسيتامول لبوس", "تحاميل خافض حرارة"],
+    brands: [{ name: "Alvedon", aliases: ["ألفيدون"] }],
+    pediatric: {
+      references: ["ukAlvedonSuppositories"],
+      reference: {
+        title: "تحاميل Alvedon للحرارة حسب العمر والوزن",
+        facts: [
+          ["<bdi>60 mg</bdi> لكل تحميلة", "أمثلة النشرة للجرعة الواحدة: تحميلة عند 3 شهور و5 كجم، وتحميلتان عند سنة و10 كجم."],
+          ["<bdi>125 mg</bdi> لكل تحميلة", "من سنة إلى 5 سنين. أمثلة النشرة: تحميلة عند سنة و10 كجم، وتحميلتان عند 5 سنين و20 كجم."],
+          ["<bdi>250 mg</bdi> لكل تحميلة", "من 6 إلى 12 سنة. أمثلة النشرة: تحميلة عند 6 سنين و20 كجم، وتحميلتان عند 12 سنة و40 كجم."],
+          ["التكرار والحد اليومي", "فاصل لا يقل عن 4 ساعات، وبحد أقصى 4 جرعات خلال 24 ساعة."]
+        ],
+        note: "الأرقام تخص Alvedon وتُراجع حسب الوزن المقاس والعمر. تُستخدم التحاميل كاملة. تجنّب الجمع مع أي مستحضر تاني فيه باراسيتامول. الحرارة تحت 3 شهور تستدعي تقييمًا طبيًا."
+      }
+    }
+  },
+  {
+    id: "ibuprofen-suppositories",
+    group: "pain",
+    groupOrder: 2.5,
+    ar: "إيبوبروفين تحاميل",
+    en: "Ibuprofen (Suppositories)",
+    aliases: ["ايبوبروفين لبوس", "إيبوبروفين لبوس", "تحاميل خافض حرارة"],
+    brands: [{ name: "Nurofen Suppositories", aliases: ["Nurofen", "Nurofen Junior", "نوروفين", "نوروفين تحاميل", "نوروفين لبوس"] }],
+    pediatric: {
+      references: ["ieNurofenSuppositories", "deNurofenSuppositories"],
+      reference: {
+        title: "تحاميل Nurofen للحرارة حسب الوزن المقاس والعمر",
+        facts: [
+          ["<bdi>60 mg</bdi> · 6–8 كجم · 3–9 شهور", "تحميلة واحدة كل 6–8 ساعات عند الحاجة، بحد أقصى 3 خلال 24 ساعة."],
+          ["<bdi>60 mg</bdi> · 8–12 كجم · 9 شهور إلى سنتين", "تحميلة واحدة بفاصل 6 ساعات على الأقل، بحد أقصى 4 خلال 24 ساعة."],
+          ["<bdi>125 mg</bdi> · 12.5–17 كجم · 2–4 سنين", "تحميلة واحدة كل 6–8 ساعات عند الحاجة، بحد أقصى 3 خلال 24 ساعة."],
+          ["<bdi>125 mg</bdi> · 17–20.5 كجم · 4–6 سنين", "تحميلة واحدة بفاصل 6 ساعات على الأقل، بحد أقصى 4 خلال 24 ساعة."]
+        ],
+        note: "طابق التركيز والعمر والوزن مع نشرة العبوة. عند تداخل الفئات أو اختلاف العمر والوزن، راجع النشرة قبل اختيار التكرار. راجع الاستخدام لو الطفل عنده جفاف أو مرض كلوي، وتجنّب الجمع مع إيبوبروفين فموي أو أي مضاد التهاب غير ستيرويدي آخر."
+      }
     }
   },
   {
