@@ -210,7 +210,6 @@ const medicines = [
       },
       form: "سائل فموي، مادة فعالة واحدة",
       activeIngredient: "Paracetamol",
-      volumeIncrementMl: 0.5,
       indications: ["حرارة", "ألم"],
       strengths: [{ mg: 120, ml: 5 }, { mg: 160, ml: 5 }, { mg: 250, ml: 5 }, { mg: 100, ml: 1 }],
       minAgeMonths: 24,
@@ -2064,23 +2063,32 @@ function pediatricDoseDisplay(rule, age, weight, strength) {
     return { ...calculation, doses, unitLabel: "نقطة" };
   }
 
-  const doses = calculation.doses.map(dose => ({
+  const volumes = calculation.doses.map(dose => dose.ml);
+  const exactDose = rule.doseBands || rule.fixedMgPerDose !== undefined;
+  const quantities = exactDose ? volumes : measurableVolumes(volumes);
+  const doses = calculation.doses.map((dose, index) => ({
     ...dose,
-    quantity: measurableVolume(dose.ml, rule.volumeIncrementMl)
+    quantity: quantities[index]
   }));
   return { ...calculation, doses, unitLabel: "mL" };
 }
 
-function measurableVolume(ml, increment) {
-  if (!increment) return ml;
-  // Use a marked graduation without increasing the calculated dose.
-  const tolerance = Number.EPSILON * Math.max(1, ml);
-  const nearest = Math.round(ml / increment) * increment;
-  if (nearest > 0 && nearest <= ml + tolerance) return nearest;
+function measurableVolumes(volumes) {
+  if (volumes.some(ml => !Number.isFinite(ml) || ml <= 0)) return volumes;
 
-  // Preserve precision when rounding to the wider graduation would increase the dose.
-  const finer = Math.floor((ml + tolerance) * 10) / 10;
-  return finer > 0 ? finer : ml;
+  const halfMl = 0.5;
+  const maxRelativeChange = 0.05;
+  const [lower, upper] = volumes;
+  const roundDown = ml => Math.floor(ml / halfMl + 1e-9) * halfMl;
+  const rounded = upper === undefined || lower === upper
+    ? volumes.map(roundDown)
+    : [Math.ceil(lower / halfMl - 1e-9) * halfMl, roundDown(upper)];
+
+  // Keep numeric bounds intact when half-milliliter marks do not fit the dose.
+  if (rounded[0] > rounded.at(-1)) return volumes;
+  const fits = rounded.every((ml, index) => ml > 0
+    && Math.abs(ml - volumes[index]) <= volumes[index] * maxRelativeChange + 1e-9);
+  return fits ? rounded : volumes;
 }
 
 function labeledSuppositoryBand(strength, age, weight) {
