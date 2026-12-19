@@ -1,6 +1,12 @@
 "use strict";
 
 const references = {
+  emcMovicolChild: { title: "emc UK • نشرة Movicol Paediatric Plain", url: "https://www.medicines.org.uk/emc/product/52/smpc" },
+  ansmForlax4: { title: "ANSM France • نشرة Forlax 4 g", url: "https://base-donnees-publique.medicaments.gouv.fr/medicament/69198794/extrait" },
+  ansmForlax10: { title: "ANSM France • نشرة Forlax 10 g", url: "https://base-donnees-publique.medicaments.gouv.fr/medicament/69298346/extrait" },
+  emcVentolin: { title: "emc UK • نشرة Ventolin Evohaler", url: "https://www.medicines.org.uk/emc/product/850/smpc" },
+  nhsSpacer: { title: "NHS • استخدام البخاخ مع Spacer", url: "https://www.hwehealthiertogether.nhs.uk/professionals/nhs-111-clinicians/safety-netting-parent-info-sheets/asthma-action-plan" },
+  nhsAsthma: { title: "NHS • التصرف وقت نوبة الربو", url: "https://www.nhs.uk/conditions/asthma/" },
   weight: { title: "NSW Health • استخدام الوزن المقاس", url: "https://cec.health.nsw.gov.au/therapeutics-safety/resources/weight-based-medicine-dosing" },
   paed: { title: "bpacnz • جرعات Paracetamol للأطفال", url: "https://bpac.org.nz/2018/paracetamol.aspx" },
   sfda: { title: "الهيئة السعودية للغذاء والدواء • التحقق من التركيز", url: "https://www.sfda.gov.sa/sites/default/files/2025-10/Paracetamol%20SFDA%20Drug%20Safety%20Communication.pdf" },
@@ -761,6 +767,85 @@ const medicines = [
       doseBands: [{ maxAgeMonths: 119, mg: 5, maxMgPerDay: 5 }],
       notes: "اختار التركيز حسب كمية الزنك العنصري المكتوبة على العبوة، لأن وزن ملح الزنك مختلف. ده حساب توصية WHO 2024؛ الجرعة ممكن تختلف في النشرات أو البروتوكولات المحلية.",
       references: ["whoZinc", "whoZincStrength"]
+    }
+  },
+  {
+    id: "macrogol",
+    ar: "ماكروجول",
+    en: "Macrogol (PEG)",
+    aliases: ["Macrogol 3350", "Macrogol 4000", "Polyethylene glycol", "PEG 3350", "PEG 4000", "ماكروجول", "ماكروغول", "إمساك"],
+    brands: [
+      { name: "Movicol Paediatric Plain", aliases: ["Movicol", "Movicol Pediatric", "موفيكول"] },
+      { name: "Forlax", aliases: ["فورلاكس", "فورلاكس 4", "فورلاكس 10", "Forlax 4 g", "Forlax 10 g"] }
+    ],
+    pediatric: {
+      indication: "الإمساك",
+      doseUnit: "sachets",
+      strengths: [
+        {
+          label: "Movicol Paediatric Plain 6.9 g",
+          formulation: "Macrogol 3350 + electrolytes",
+          preparation: 'دوّب كل كيس في <bdi dir="ltr">62.5 mL</bdi> ميه.',
+          doseLabel: "جرعة البداية يوميًا",
+          minAgeMonths: 12,
+          maxAgeMonths: 143,
+          sachetBands: [
+            { maxAgeMonths: 23, daily: [1], dailyLimit: 2 },
+            { maxAgeMonths: 83, daily: [1], dailyLimit: 4 },
+            { maxAgeMonths: 143, daily: [2], dailyLimit: 4 }
+          ],
+          notes: "للإمساك المزمن. تُعدّل الجرعة حسب الاستجابة. انحشار البراز له نظام مختلف بعد تأكيد التشخيص. افصل الأدوية الفموية الأخرى بساعة قبل وبعد الجرعة.",
+          references: ["emcMovicolChild"]
+        },
+        {
+          label: "Forlax 4 g",
+          formulation: "Macrogol 4000",
+          preparation: 'دوّب كل كيس في حوالي <bdi dir="ltr">50 mL</bdi> ميه.',
+          doseLabel: "الجرعة اليومية حسب النشرة",
+          minAgeMonths: 6,
+          maxAgeMonths: 95,
+          sachetBands: [
+            { maxAgeMonths: 11, daily: [1] },
+            { maxAgeMonths: 47, daily: [1, 2] },
+            { maxAgeMonths: 95, daily: [2, 4] }
+          ],
+          notes: "الكيس الواحد صباحًا. لو الوصفة فيها أكتر من كيس يوميًا، يتقسموا صباحًا ومساءً. يلزم تقييم سبب الإمساك، خصوصًا تحت سنتين. مدة النشرة للأطفال لا تتجاوز 3 شهور.",
+          references: ["ansmForlax4"]
+        },
+        {
+          label: "Forlax 10 g",
+          formulation: "Macrogol 4000",
+          preparation: 'دوّب كل كيس في حوالي <bdi dir="ltr">50 mL</bdi> ميه.',
+          doseLabel: "الجرعة اليومية المعتادة · صباحًا",
+          minAgeMonths: 96,
+          maxAgeMonths: 155,
+          sachetBands: [
+            { maxAgeMonths: 155, daily: [1, 2] }
+          ],
+          notes: "الجرعة تتظبط حسب الوصفة والاستجابة، وممكن تبقى كيس يوم ويوم حسب النشرة. مدة النشرة للأطفال لا تتجاوز 3 شهور.",
+          references: ["ansmForlax10"]
+        }
+      ]
+    }
+  },
+  {
+    id: "salbutamol",
+    ar: "سالبوتامول",
+    en: "Salbutamol",
+    aliases: ["Albuterol", "سالبوتامول", "سالبيوتامول", "Ventolin spacer", "asthma spacer", "بخاخ الربو", "سبيسر"],
+    brands: [{ name: "Ventolin Evohaler", aliases: ["Ventolin", "فنتولين", "فينتولين"] }],
+    pediatric: {
+      reference: {
+        title: "البخاخ مع Spacer",
+        facts: [
+          ["البخاخ", '<bdi dir="ltr">Ventolin Evohaler · 100 mcg/puff</bdi> · بخاخ مضغوط <bdi dir="ltr">(pMDI)</bdi>.'],
+          ["جرعة النشرة · 4–11 سنة", "بخة واحدة لتخفيف التشنج الشعبي، وتصل لبختين عند الحاجة حسب وصفة الطفل."],
+          ["الماسك أو قطعة الفم", "الماسك يقفل على الأنف والفم كويس. استخدم قطعة الفم لو الطفل يقدر يقفل شفايفه حواليها بإحكام."],
+          ["الطريقة", "رجّ البخاخ وركّبه في الـSpacer. اضغط بخة واحدة وسيب الطفل ياخد 5 أنفاس هادية. رجّ البخاخ تاني قبل أي بخة إضافية."]
+        ],
+        note: "وقت النوبة اتبع خطة الربو الخاصة بالطفل. اطلب الطوارئ فورًا لو التنفس صعب جدًا، الأعراض بتسوء، أو مفيش تحسن بعد أقصى جرعة محددة في الخطة."
+      },
+      references: ["emcVentolin", "nhsSpacer", "nhsAsthma"]
     }
   }
 ];

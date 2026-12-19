@@ -180,27 +180,28 @@ const format = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2, useGro
 const formatSpan = values => [...new Set(values.map(value => format.format(value)))].join("–");
 const amount = value => `<bdi dir="ltr">${format.format(value)}</bdi>`;
 const latin = value => `<bdi dir="ltr" class="numeric-unit">${value}</bdi>`;
-function strengthText({ mg, secondMg, ml }) {
+function strengthText({ mg, secondMg, ml, label }) {
+  if (label) return label;
   return ml ? `${mg}${secondMg ? `/${secondMg}` : ""} mg / ${ml} mL` : `${mg} mg لكل لبوسة`;
 }
 
-function strengthPicker(strengths) {
+function strengthPicker(strengths, label = "التركيز على العبوة", prompt = "اختار التركيز") {
   if (strengths.length === 1) {
-    return `<label class="wide">التركيز على العبوة<select name="strength" dir="ltr" required>
-      <option value="" dir="rtl">اختار التركيز</option>
+    return `<label class="wide">${label}<select name="strength" dir="ltr" required>
+      <option value="" dir="rtl">${prompt}</option>
       <option value="0">${strengthText(strengths[0])}</option>
     </select></label>`;
   }
   return `<div class="wide">
-    <span class="field-label" id="strength-label">التركيز على العبوة</span>
+    <span class="field-label" id="strength-label">${label}</span>
     <input type="hidden" name="strength" value="">
     <button class="strength-trigger" type="button" aria-haspopup="dialog"
         aria-expanded="false" aria-controls="strength-menu" aria-labelledby="strength-label strength-selected">
-      <span id="strength-selected">اختار التركيز</span>
+      <span id="strength-selected">${prompt}</span>
     </button>
     <dialog class="strength-menu" id="strength-menu" aria-labelledby="strength-menu-title">
       <div class="strength-menu-header">
-        <strong id="strength-menu-title">اختار التركيز</strong>
+        <strong id="strength-menu-title">${prompt}</strong>
         <button type="button" class="strength-dismiss" aria-label="إغلاق">×</button>
       </div>
       <div class="strength-options">${strengths.map((item, i) => `
@@ -280,6 +281,8 @@ function children(med) {
     return;
   }
   const intravenous = rule.route === "IV";
+  const sachets = rule.doseUnit === "sachets";
+  const ageOnly = sachets || Boolean(rule.doseBands);
   const schedules = rule.regimens?.filter(item => item.label) ?? [];
   main.innerHTML = `${medicineHeading(med, "children")}
     <div class="workspace clinical-workspace">
@@ -288,12 +291,12 @@ function children(med) {
           ${intravenous ? `<p class="iv-context">${rule.routeLabel ?? "وريدي"} · مراجعة وصفة داخل المستشفى</p>` : ""}
           ${rule.indication || rule.regimens?.some(item => item.indication) ? `<p class="calculator-indication" id="calculator-indication" aria-live="polite"${rule.indication ? "" : " hidden"}>${rule.indication ?? ""}</p>` : ""}
           <div class="form-grid">
-            ${intravenous ? "" : strengthPicker(rule.strengths)}
-            <fieldset class="age-fields${rule.doseBands ? " wide" : ""}"><legend>العمر</legend><div class="age-control">
+            ${intravenous ? "" : sachets ? strengthPicker(rule.strengths, "العبوة", "اختار العبوة") : strengthPicker(rule.strengths)}
+            <fieldset class="age-fields${ageOnly ? " wide" : ""}"><legend>العمر</legend><div class="age-control">
               <input name="age" aria-label="العمر" inputmode="numeric" placeholder="مثال 4">
               <select name="ageUnit" aria-label="وحدة العمر"><option value="years">سنة</option><option value="months">شهر</option></select>
             </div></fieldset>
-            ${rule.doseBands ? "" : `<label>وزن مقاس (كجم)<input name="weight" inputmode="decimal" placeholder="اختياري"></label>`}
+            ${ageOnly ? "" : `<label>وزن مقاس (كجم)<input name="weight" inputmode="decimal" placeholder="اختياري"></label>`}
             ${schedules.length ? `<label class="wide">${rule.regimenLabel ?? "التكرار في الروشتة"}<select name="schedule" required>
               <option value="">${rule.regimenLabel ? "اختار الحالة" : "اختار التكرار"}</option>${schedules.map((item, index) =>
                 `<option value="${index}">${item.label}</option>`).join("")}
@@ -349,7 +352,7 @@ function bindCalculator(rule, schedules) {
     const schedule = chosenSchedule();
     const minAge = schedule?.minAgeMonths ?? rule.minAgeMonths;
     const maxAge = schedule?.maxAgeMonths ?? rule.maxAgeMonths;
-    const canEstimate = !rule.doseBands && age >= minAge && age <= maxAge;
+    const canEstimate = fields.weight && age >= minAge && age <= maxAge;
     const value = canEstimate ? estimatedWeight(age) : null;
     estimate.hidden = value === null || Boolean(fields.weight?.value.trim());
     estimate.innerHTML = estimate.hidden ? "" : `<span>وزن تقديري</span><strong>${amount(value)} كجم</strong>`;
@@ -362,7 +365,7 @@ function bindCalculator(rule, schedules) {
     resultHeading.textContent = usesEstimatedWeight ? "النتيجة التقديرية" : "النتيجة";
     resultConcentration.hidden = !strength && !routeLabel;
     resultConcentration.innerHTML = routeLabel ? `<span>${routeLabel}</span>${latin("IV")}`
-      : strength ? `<span>تركيز العبوة</span> ${latin(strengthText(strength))}` : "";
+      : strength ? `<span>${strength.label ? "العبوة" : "تركيز العبوة"}</span> ${latin(strengthText(strength))}` : "";
     output.innerHTML = content;
     detailsBody.innerHTML = extra;
     details.hidden = !extra;
@@ -403,17 +406,36 @@ function bindCalculator(rule, schedules) {
     }
     const selectedRule = { ...rule, ...strengthRule, ...schedule };
     const age = ageMonths();
-    if (!Number.isInteger(age) || age < selectedRule.minAgeMonths || age > selectedRule.maxAgeMonths) {
-      const minAge = selectedRule.minAgeMonths < 12
-        ? `${amount(selectedRule.minAgeMonths)} شهور`
-        : `${amount(selectedRule.minAgeMonths / 12)} سنة`;
-      present(alertBox("warning", "تأكّد من العمر", `الحساب متاح من ${minAge} لحد نهاية عمر ${amount(Math.floor(selectedRule.maxAgeMonths / 12))} سنة.`));
+    const youngest = strength?.minAgeMonths ?? selectedRule.minAgeMonths;
+    const oldest = strength?.maxAgeMonths ?? selectedRule.maxAgeMonths;
+    if (!Number.isInteger(age) || age < youngest || age > oldest) {
+      const minAge = youngest === 12 ? "سنة" : youngest < 12
+        ? `${amount(youngest)} شهور`
+        : `${amount(youngest / 12)} سنة`;
+      const upperAge = selectedRule.doseUnit === "sachets"
+        ? `لأقل من ${amount((oldest + 1) / 12)} سنة`
+        : `لحد نهاية عمر ${amount(Math.floor(oldest / 12))} سنة`;
+      present(alertBox("warning", "تأكّد من العمر", `الحساب متاح من ${minAge} ${upperAge}.`));
+      return;
+    }
+
+    if (selectedRule.doseUnit === "sachets") {
+      const band = strength.sachetBands.find(item => age <= item.maxAgeMonths);
+      present(`<div class="dose-metrics">
+        <div class="dose-volume" dir="ltr"><bdi>${formatSpan(band.daily)}</bdi> <span>كيس</span></div>
+        <p class="dose-equivalent">${strength.doseLabel}</p>
+        <div class="dose-interval"><p>${strength.preparation}</p></div>
+      </div>
+      <dl class="dose-facts">
+        <div><dt>التركيبة</dt><dd>${latin(strength.formulation)}</dd></div>
+        ${band.dailyLimit ? `<div><dt>الحد اليومي المعتاد</dt><dd>${amount(band.dailyLimit)} أكياس</dd></div>` : ""}
+      </dl>`, `<p class="result-note">${strength.notes}</p>${sourceLinks(strength.references)}`, { strength });
       return;
     }
 
     const usesEstimatedWeight = Boolean(fields.weight) && fields.weight.value.trim() === "";
     const weight = usesEstimatedWeight ? estimatedWeight(age) : readNumber(fields.weight?.value);
-    if (!rule.doseBands && (!Number.isFinite(weight) || weight <= 0 || weight > 150)) {
+    if (fields.weight && (!Number.isFinite(weight) || weight <= 0 || weight > 150)) {
       present(alertBox("warning", "تأكّد من الوزن", "اكتب الوزن المقاس بالكيلو."));
       return;
     }
@@ -536,7 +558,7 @@ function savedDrugs() {
 
 function referencesPage() {
   main.innerHTML = `${pageHeading("المصادر", "مصادر توصيات بطاقات الأدوية.", "book")}
-    <div class="workspace"><section class="panel"><h2>جرعات الأطفال</h2>${sourceLinks(["paed", "sfda", "weight", "rchIbu", "usCoAmoxiclav", "usAugmentinES", "usCefixime", "usCefdinir", "usAzithro", "usCetirizine", "usLoratadine", "cdcStrep", "usCephalexin", "usCefadroxil", "usClarithromycin", "usCefaclor", "usFexofenadine", "usLevocetirizine", "edaSultamicillin", "pfizerSultamicillin", "edaCephradine", "hpraCephradine", "basgFenistil", "ukVoltarol", "cpsOndansetron", "usOndansetron", "usUnasynIV", "usCeftriaxone", "ukCefotaxime", "usCeftazidime", "egCefoperazone", "edaDomperidone", "sfdaDomperidone", "cortiplexManufacturer", "ucsfAmoxicillinAOM", "usAmoxicillinSusp", "whoORS", "msfORS", "whoZinc", "whoZincStrength"])}</section>
+    <div class="workspace"><section class="panel"><h2>جرعات الأطفال</h2>${sourceLinks(["paed", "sfda", "weight", "rchIbu", "usCoAmoxiclav", "usAugmentinES", "usCefixime", "usCefdinir", "usAzithro", "usCetirizine", "usLoratadine", "cdcStrep", "usCephalexin", "usCefadroxil", "usClarithromycin", "usCefaclor", "usFexofenadine", "usLevocetirizine", "edaSultamicillin", "pfizerSultamicillin", "edaCephradine", "hpraCephradine", "basgFenistil", "ukVoltarol", "cpsOndansetron", "usOndansetron", "usUnasynIV", "usCeftriaxone", "ukCefotaxime", "usCeftazidime", "egCefoperazone", "edaDomperidone", "sfdaDomperidone", "cortiplexManufacturer", "ucsfAmoxicillinAOM", "usAmoxicillinSusp", "whoORS", "msfORS", "whoZinc", "whoZincStrength", "emcMovicolChild", "ansmForlax4", "ansmForlax10", "emcVentolin", "nhsSpacer", "nhsAsthma"])}</section>
     <section class="panel"><h2>الحمل والرضاعة</h2>${sourceLinks(["tgaPara", "tga", "panadol", "brufen", "fdaNsaid", "bumpsIbu", "lactPara", "lactIbu", "spsIbu"])}</section></div>`;
 }
 
