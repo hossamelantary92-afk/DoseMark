@@ -1,6 +1,24 @@
 "use strict";
 
 const references = {
+  tgaMaternity: { title: "TGA • قاعدة أدوية الحمل الأسترالية", url: "https://www.tga.gov.au/medicines-pregnancy-current-database-web" },
+  auAugmentinDuo: { title: "النشرة الأسترالية لـAugmentin Duo وDuo Forte", url: "https://www.safetyandquality.gov.au/medicine-finder/augmentin-duo-augmentin-duo-forte-tablets" },
+  uktisAmoxicillin: { title: "UKTIS • Amoxicillin وCo-amoxiclav في الحمل", url: "https://uktis.org/monographs/use-of-amoxicillin-and-co-amoxiclav-in-pregnancy/" },
+  uktisCetirizine: { title: "UKTIS • Cetirizine في الحمل", url: "https://uktis.org/monographs/use-of-cetirizine-in-pregnancy/" },
+  uktisLoratadine: { title: "UKTIS • Loratadine في الحمل", url: "https://uktis.org/monographs/use-of-loratadine-in-pregnancy/" },
+  bumpsMacrogol: { title: "BUMPS • Macrogol في الحمل", url: "https://www.medicinesinpregnancy.org/leaflets-a-z/macrogols/" },
+  bumpsSalbutamol: { title: "BUMPS • Salbutamol في الحمل", url: "https://www.medicinesinpregnancy.org/leaflets-a-z/salbutamol/" },
+  bumpsPpi: { title: "BUMPS • مثبطات مضخة البروتون في الحمل", url: "https://www.medicinesinpregnancy.org/leaflets-a-z/proton-pump-inhibitors/" },
+  vicNvp: { title: "Safer Care Victoria • غثيان وقيء الحمل", url: "https://www.safercare.vic.gov.au/best-practice-improvement/clinical-guidance/maternity/nausea-and-vomiting" },
+  lactAmoxicillin: { title: "LactMed • Amoxicillin والرضاعة", url: "https://www.ncbi.nlm.nih.gov/books/NBK500887/" },
+  lactCoAmox: { title: "LactMed • Amoxicillin/Clavulanate والرضاعة", url: "https://www.ncbi.nlm.nih.gov/books/NBK500776/" },
+  lactCetirizine: { title: "LactMed • Cetirizine والرضاعة", url: "https://www.ncbi.nlm.nih.gov/books/NBK501509/" },
+  lactLoratadine: { title: "LactMed • Loratadine والرضاعة", url: "https://www.ncbi.nlm.nih.gov/books/NBK501009/" },
+  spsAntihistamines: { title: "NHS SPS • مضادات الحساسية والرضاعة", url: "https://www.sps.nhs.uk/articles/using-antihistamines-during-breastfeeding/" },
+  lactMacrogol: { title: "LactMed • Macrogol والرضاعة", url: "https://www.ncbi.nlm.nih.gov/books/NBK536694/" },
+  lactSalbutamol: { title: "LactMed • Salbutamol والرضاعة", url: "https://www.ncbi.nlm.nih.gov/books/NBK501486/" },
+  lactOmeprazole: { title: "LactMed • Omeprazole والرضاعة", url: "https://www.ncbi.nlm.nih.gov/books/NBK501242/" },
+  lactDoxylamine: { title: "LactMed • Doxylamine والرضاعة", url: "https://www.ncbi.nlm.nih.gov/books/NBK500620/" },
   emcMovicolChild: { title: "emc UK • نشرة Movicol Paediatric Plain", url: "https://www.medicines.org.uk/emc/product/52/smpc" },
   ansmForlax4: { title: "ANSM France • نشرة Forlax 4 g", url: "https://base-donnees-publique.medicaments.gouv.fr/medicament/69198794/extrait" },
   ansmForlax10: { title: "ANSM France • نشرة Forlax 10 g", url: "https://base-donnees-publique.medicaments.gouv.fr/medicament/69298346/extrait" },
@@ -163,6 +181,23 @@ const medicines = [
       { name: "Augmentin", aliases: ["أوجمنتين", "اوجمنتين"] },
       { name: "Augmentin ES-600", aliases: ["Augmentin ES", "ES-600"] }
     ],
+    pregnancy: {
+      category: "B1",
+      categoryProduct: "Augmentin Duo / Duo Forte",
+      sources: ["auAugmentinDuo","uktisAmoxicillin"],
+      review() {
+        return {
+          level: "warning",
+          title: "يُستخدم حسب سبب وصفه",
+          description: "يُتجنّب ضمن خطة المضادات عند نزول مياه الجنين قبل بدء الولادة وقبل اكتمال الحمل (PPROM)، بسبب ارتباطه بزيادة خطر التهاب الأمعاء الناخر عند المواليد."
+        };
+      }
+    },
+    lactation: {
+      title: "مناسب عادةً أثناء الرضاعة",
+      milk: "الأعراض الجانبية عند الرضيع غير شائعة. راقبي الإسهال أو الطفح أو التهيّج.",
+      sources: ["lactCoAmox"]
+    },
     pediatric: {
       strengths: [
         { mg: 200, secondMg: 28.5, ml: 5 },
@@ -263,6 +298,23 @@ const medicines = [
     en: "Cetirizine",
     aliases: [],
     brands: [{ name: "Zyrtec", aliases: ["زيرتك", "زيرتيك"] }],
+    pregnancy: {
+      category: "B2",
+      routeLabel: "فموي",
+      sources: ["tgaMaternity","uktisCetirizine"],
+      review() {
+        return {
+          level: "info",
+          title: "خيار للحساسية لو محتاجة علاج",
+          description: "الدراسات المتاحة ما أظهرتش زيادة في التشوهات الخلقية. يُستخدم عند الحاجة بعد تقييم الأعراض."
+        };
+      }
+    },
+    lactation: {
+      title: "من الخيارات المفضّلة للحساسية",
+      milk: "بينتقل للبن بكميات قليلة. راقبي النعاس أو ضعف الرضاعة، خصوصًا لو الاستخدام متكرر.",
+      sources: ["lactCetirizine","spsAntihistamines"]
+    },
     pediatric: {
       indication: "أعراض حساسية الأنف · الجرعة المبدئية",
       strengths: [{ mg: 1, ml: 1 }],
@@ -284,6 +336,23 @@ const medicines = [
     en: "Loratadine",
     aliases: [],
     brands: [{ name: "Claritin", aliases: ["Claritine", "كلاريتين", "كلاريتين شراب"] }],
+    pregnancy: {
+      category: "B1",
+      routeLabel: "فموي",
+      sources: ["tgaMaternity","uktisLoratadine"],
+      review() {
+        return {
+          level: "info",
+          title: "خيار للحساسية لو محتاجة علاج",
+          description: "ممكن استخدامه لو مضاد الحساسية مطلوب. البيانات المتاحة عن التعرض في الحمل مطمئنة إجمالًا."
+        };
+      }
+    },
+    lactation: {
+      title: "من الخيارات المفضّلة للحساسية",
+      milk: "الكمية اللي بتوصل للبن قليلة. راقبي أي نعاس غير معتاد أو ضعف في الرضاعة.",
+      sources: ["lactLoratadine","spsAntihistamines"]
+    },
     pediatric: {
       indication: "أعراض حساسية الأنف",
       strengths: [{ mg: 5, ml: 5 }],
@@ -688,6 +757,23 @@ const medicines = [
     en: "Amoxicillin",
     aliases: ["Amoxycillin", "اموكسيلين", "اموكسيللين"],
     brands: [{ name: "Amoxil", aliases: ["أموكسيل", "اموكسيل"] }],
+    pregnancy: {
+      category: "A",
+      routeLabel: "فموي",
+      sources: ["tgaMaternity","uktisAmoxicillin"],
+      review() {
+        return {
+          level: "info",
+          title: "ممكن استخدامه لو فيه داعي طبي",
+          description: "البيانات المتاحة مطمئنة في الحمل. اختيار المضاد يعتمد على نوع العدوى وتاريخ الحساسية."
+        };
+      }
+    },
+    lactation: {
+      title: "مناسب عادةً أثناء الرضاعة",
+      milk: "بينتقل للبن بكميات قليلة. راقبي لو ظهر إسهال، طفح أو فطريات بالفم عند الرضيع.",
+      sources: ["lactAmoxicillin"]
+    },
     pediatric: {
       indication: "Amoxicillin · معلّق فموي",
       strengths: [{ mg: 125, ml: 5 }, { mg: 200, ml: 5 }, { mg: 250, ml: 5 }, { mg: 400, ml: 5 }],
@@ -778,6 +864,23 @@ const medicines = [
       { name: "Movicol Paediatric Plain", aliases: ["Movicol", "Movicol Pediatric", "موفيكول"] },
       { name: "Forlax", aliases: ["فورلاكس", "فورلاكس 4", "فورلاكس 10", "Forlax 4 g", "Forlax 10 g"] }
     ],
+    pregnancy: {
+      category: "B1",
+      routeLabel: "فموي",
+      sources: ["tgaMaternity","bumpsMacrogol"],
+      review() {
+        return {
+          level: "info",
+          title: "خيار للإمساك أثناء الحمل",
+          description: "امتصاصه من الأمعاء ضعيف جدًا. ممكن يتاخد عند الحاجة لو تعديل الأكل والحركة مش كفاية."
+        };
+      }
+    },
+    lactation: {
+      title: "مناسب أثناء الرضاعة",
+      milk: "امتصاصه من الأمعاء ضعيف جدًا، وLactMed ما بيطلبش احتياطات خاصة للرضاعة.",
+      sources: ["lactMacrogol"]
+    },
     pediatric: {
       indication: "الإمساك",
       doseUnit: "sachets",
@@ -834,6 +937,23 @@ const medicines = [
     en: "Salbutamol",
     aliases: ["Albuterol", "سالبوتامول", "سالبيوتامول", "Ventolin spacer", "asthma spacer", "بخاخ الربو", "سبيسر"],
     brands: [{ name: "Ventolin Evohaler", aliases: ["Ventolin", "فنتولين", "فينتولين"] }],
+    pregnancy: {
+      category: "A",
+      routeLabel: "بالاستنشاق",
+      sources: ["tgaMaternity","bumpsSalbutamol"],
+      review() {
+        return {
+          level: "info",
+          title: "استمري على خطة الربو الموصوفة",
+          description: "بخاخ الإنقاذ ممكن يُستخدم أثناء الحمل حسب الخطة. لو الاحتياج للبخاخ بيزيد، راجعي التحكم في الربو."
+        };
+      }
+    },
+    lactation: {
+      title: "البخاخ مناسب عادةً أثناء الرضاعة",
+      milk: "البيانات المباشرة عن اللبن محدودة. بعد الاستنشاق، المتوقع إن كمية قليلة جدًا توصل للبن.",
+      sources: ["lactSalbutamol"]
+    },
     pediatric: {
       reference: {
         title: "البخاخ مع Spacer",
@@ -846,6 +966,60 @@ const medicines = [
         note: "وقت النوبة اتبع خطة الربو الخاصة بالطفل. اطلب الطوارئ فورًا لو التنفس صعب جدًا، الأعراض بتسوء، أو مفيش تحسن بعد أقصى جرعة محددة في الخطة."
       },
       references: ["emcVentolin", "nhsSpacer", "nhsAsthma"]
+    }
+  },
+  {
+    id: "omeprazole",
+    ar: "أوميبرازول",
+    en: "Omeprazole",
+    aliases: ["اوميبرازول","حرقة المعدة"],
+    brands: [
+      { name: "Losec", aliases: ["لوسيك"] },
+      { name: "Prilosec", aliases: [] }
+    ],
+    pregnancy: {
+      category: "B3",
+      routeLabel: "فموي",
+      sources: ["tgaMaternity","bumpsPpi"],
+      review() {
+        return {
+          level: "info",
+          title: "خيار للارتجاع لو مطلوب دواء من نوع PPI",
+          description: "UKTIS بيفضّل Omeprazole لما تكون المجموعة دي مطلوبة أثناء الحمل، لأن المعلومات البشرية عنه أكتر."
+        };
+      }
+    },
+    lactation: {
+      title: "مناسب عادةً أثناء الرضاعة",
+      milk: "البيانات المتاحة بتشير إن اللي بيوصل للبن قليل، ومش متوقّع يسبب أعراض للرضيع.",
+      sources: ["lactOmeprazole"]
+    }
+  },
+  {
+    id: "doxylamine",
+    ar: "دوكسيلامين",
+    en: "Doxylamine",
+    aliases: ["دوكسيل أمين","غثيان الحمل","دوا غثيان الحمل"],
+    brands: [
+      { name: "Restavit", aliases: ["ريستافيت"] }
+    ],
+    pregnancy: {
+      category: "A",
+      routeLabel: "فموي، المادة لوحدها",
+      sources: ["tgaMaternity","vicNvp"],
+      review() {
+        return {
+          level: "info",
+          title: "من خيارات غثيان وقيء الحمل",
+          description: "ممكن يتوصف مع Pyridoxine (Vitamin B6). لو القيء مانع شرب السوائل، يلزم تقييم طبي."
+        };
+      }
+    },
+    lactation: {
+      level: "warning",
+      title: "الاستخدام المتكرر يحتاج مراجعة",
+      milk: "LactMed بيفرّق بين الاستخدام القليل على فترات وبين الاستخدام المستمر. مع التكرار ممكن الرضيع ينعس أو إدرار اللبن يقل، خصوصًا في بداية الرضاعة.",
+      sources: ["lactDoxylamine"]
     }
   }
 ];

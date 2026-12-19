@@ -82,13 +82,14 @@ function matchedBrand(med, term) {
   return (med.brands ?? []).find(brand => [brand.name, ...brand.aliases].some(name => normalized(name) === term));
 }
 
-function displayDrugName(med, brand, heading) {
+function displayDrugName(med, brand, heading, route) {
+  const pediatric = route === "maternal" ? undefined : med.pediatric;
   return `<div class="drug-names">
     <${heading} lang="en" dir="ltr">${brand?.name ?? med.en}</${heading}>
     ${brand ? `<small lang="en" dir="ltr">${med.en}</small>` : ""}
-    ${med.pediatric?.route === "IV" ? `<small class="drug-route">${med.pediatric.routeLabel ?? "وريدي"} · <bdi>IV</bdi></small>` : ""}
-    ${med.pediatric?.route === "oral" ? `<small class="drug-route">معلّق فموي</small>` : ""}
-    ${med.pediatric?.reference ? `<small class="drug-route">بطاقة مرجعية</small>` : ""}
+    ${pediatric?.route === "IV" ? `<small class="drug-route">${pediatric.routeLabel ?? "وريدي"} · <bdi>IV</bdi></small>` : ""}
+    ${pediatric?.route === "oral" ? `<small class="drug-route">معلّق فموي</small>` : ""}
+    ${pediatric?.reference ? `<small class="drug-route">بطاقة مرجعية</small>` : ""}
   </div>`;
 }
 
@@ -96,7 +97,7 @@ function drugCard(med, route, brand) {
   return `<article class="drug-card">
     <a class="drug-open" href="${drugRoute(med, route)}">
       <span class="icon-tile">${icon("flask")}</span>
-      ${displayDrugName(med, brand, "strong")}
+      ${displayDrugName(med, brand, "strong", route)}
     </a>
     ${saveButton(med)}
   </article>`;
@@ -172,7 +173,7 @@ function medicineHeading(med, route) {
   const brand = matchedBrand(med, normalized(screenQueries[route] ?? ""));
   return `<div class="medicine-heading">
     <a class="change-drug" href="#${route}" data-new-search="${route}">${icon("search")} دواء آخر</a>
-    <div class="panel-title">${displayDrugName(med, brand, "h1")}${saveButton(med)}</div>
+    <div class="panel-title">${displayDrugName(med, brand, "h1", route)}${saveButton(med)}</div>
   </div>`;
 }
 
@@ -498,15 +499,17 @@ function bindCalculator(rule, schedules) {
 function pregnancyCard(med) {
   const record = med.pregnancy;
   const first = record.requiresWeek ? "" : record.review();
+  const scope = record.categoryProduct ? `<bdi lang="en" dir="ltr">${record.categoryProduct}</bdi> الفموي` : record.routeLabel;
   return `<section class="panel maternal-card" id="pregnancy-card" aria-labelledby="pregnancy-title">
     <h2 id="pregnancy-title">الحمل</h2>
+    <div class="category"><span>التصنيف الأسترالي <bdi dir="ltr">(TGA)</bdi></span><strong>${record.category}</strong></div>
+    <p class="result-note">${scope}</p>
     ${record.requiresWeek ? '<label>أسبوع الحمل<input id="pregnancy-week" inputmode="numeric" placeholder="مثال 22" autocomplete="off"></label>' : ""}
     <div id="pregnancy-output" aria-live="polite">
       ${first ? alertBox(first.level, first.title, first.description) : ""}
     </div>
-    <div class="category"><span>التصنيف الأسترالي <bdi dir="ltr">(TGA)</bdi></span><strong>${record.category}</strong></div>
     <details class="sources"><summary>التفاصيل</summary>
-      <p class="result-note">التصنيف من نشرة <bdi lang="en" dir="ltr">${record.categoryProduct}</bdi> الفموي.</p>
+      <p class="result-note">الفئات الأسترالية بتوصف الأدلة المتاحة لكل دواء.</p>
       ${sourceLinks(record.sources)}
     </details>
   </section>`;
@@ -516,7 +519,7 @@ function lactationCard(med) {
   const record = med.lactation;
   return `<section class="panel maternal-card" id="lactation-card" aria-labelledby="lactation-title">
     <h2 id="lactation-title">الرضاعة</h2>
-    ${alertBox("info", record.title, record.milk)}
+    ${alertBox(record.level ?? "info", record.title, record.milk)}
     <details class="sources"><summary>لو الرضيع خديج أو عنده مشكلة صحية</summary>
       <p class="result-note">الحالة تحتاج مراجعة فردية قبل اختيار الدواء.</p>
     </details>
@@ -559,7 +562,7 @@ function savedDrugs() {
 function referencesPage() {
   main.innerHTML = `${pageHeading("المصادر", "مصادر توصيات بطاقات الأدوية.", "book")}
     <div class="workspace"><section class="panel"><h2>جرعات الأطفال</h2>${sourceLinks(["paed", "sfda", "weight", "rchIbu", "usCoAmoxiclav", "usAugmentinES", "usCefixime", "usCefdinir", "usAzithro", "usCetirizine", "usLoratadine", "cdcStrep", "usCephalexin", "usCefadroxil", "usClarithromycin", "usCefaclor", "usFexofenadine", "usLevocetirizine", "edaSultamicillin", "pfizerSultamicillin", "edaCephradine", "hpraCephradine", "basgFenistil", "ukVoltarol", "cpsOndansetron", "usOndansetron", "usUnasynIV", "usCeftriaxone", "ukCefotaxime", "usCeftazidime", "egCefoperazone", "edaDomperidone", "sfdaDomperidone", "cortiplexManufacturer", "ucsfAmoxicillinAOM", "usAmoxicillinSusp", "whoORS", "msfORS", "whoZinc", "whoZincStrength", "emcMovicolChild", "ansmForlax4", "ansmForlax10", "emcVentolin", "nhsSpacer", "nhsAsthma"])}</section>
-    <section class="panel"><h2>الحمل والرضاعة</h2>${sourceLinks(["tgaPara", "tga", "panadol", "brufen", "fdaNsaid", "bumpsIbu", "lactPara", "lactIbu", "spsIbu"])}</section></div>`;
+    <section class="panel"><h2>الحمل والرضاعة</h2>${sourceLinks(["tga", ...new Set(medicines.flatMap(med => [...(med.pregnancy?.sources ?? []), ...(med.lactation?.sources ?? [])]).filter(id => id !== "tga"))])}</section></div>`;
 }
 
 function render() {
