@@ -1,6 +1,7 @@
 "use strict";
 
 const main = document.querySelector("#main");
+const homeMarkup = main.innerHTML.trim();
 const status = document.querySelector("#status");
 const logoPath = "./assets/logo.png";
 const navigation = [
@@ -88,11 +89,17 @@ function drugCard(med, route) {
 }
 
 function home() {
-  main.innerHTML = `<h1 class="home-title">اختار القسم</h1>
-  <div class="section-choices">
-    <a href="#children"><span class="section-image children-image" aria-hidden="true"></span><strong>جرعات الأطفال</strong></a>
-    <a href="#maternal"><span class="section-image maternal-image" aria-hidden="true"></span><strong>الحمل والرضاعة</strong></a>
-  </div>`;
+  main.innerHTML = homeMarkup || `<h1 class="home-title">اختار القسم</h1>
+    <div class="section-choices">
+      <a href="#children">
+        <img class="section-image" src="./DoseMark-Children.webp" width="768" height="1024" alt="">
+        <strong>جرعات الأطفال</strong>
+      </a>
+      <a href="#maternal">
+        <img class="section-image" src="./DoseMark-Pregnancy.webp" width="768" height="1024" alt="">
+        <strong>الحمل والرضاعة</strong>
+      </a>
+    </div>`;
 }
 
 function picker(route) {
