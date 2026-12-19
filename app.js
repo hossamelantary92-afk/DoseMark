@@ -282,7 +282,7 @@ function bindCalculator(rule) {
         <p class="dose-equivalent">الجرعة الأساسية ${latin(format.format(result.mg) + " mg")}</p>
       </div>
       <div class="dose-schedule">
-        <p class="dose-interval">كل <strong>${latin(rule.intervalHours.join("–"))} ساعات</strong> عند الحاجة</p>
+        <p class="dose-interval">كل <strong>${latin(rule.intervalHours.join("-"))} ساعات</strong><span>عند الحاجة</span></p>
         <dl class="dose-facts">
           <div><dt>قاعدة الجرعة</dt><dd>${latin(format.format(rule.mgPerKg) + " mg/kg/dose")}</dd></div>
           <div><dt>الحد اليومي</dt><dd>${latin(format.format(rule.maxMgPerKgPerDay) + " mg/kg/day")}</dd>

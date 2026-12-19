@@ -117,6 +117,7 @@ select[name="strength"]{direction:ltr;text-align:right;padding-right:.7rem;paddi
 .dose-schedule{font-size:.89rem;color:var(--muted)}
 .dose-interval{text-align:center;padding:.05rem 0 .55rem}
 .dose-interval strong{color:var(--ink)}
+.dose-interval>span{display:block;font-size:.78rem;line-height:1.4;margin-top:.1rem}
 .dose-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;padding-top:.48rem;border-top:1px solid var(--line)}
 .dose-facts>div+div{padding-inline-start:.6rem;border-inline-start:1px solid var(--line)}
 .dose-facts dt{font-size:.78rem}
