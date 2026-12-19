@@ -1,6 +1,20 @@
 "use strict";
 
 const references = {
+  nhsPrenatalVitamins: { title: "NHS • الفيتامينات والمكملات في الحمل", url: "https://www.nhs.uk/pregnancy/keeping-well/pregnancy-vitamins-and-supplements/" },
+  auFolate: { title: "Pregnancy, Birth and Baby • حمض الفوليك", url: "https://www.pregnancybirthbaby.org.au/pregnancy/nutrition-and-lifestyle/folate-and-pregnancy" },
+  nhsLactFolate: { title: "NHS • Folic Acid في الحمل والرضاعة", url: "https://www.nhs.uk/medicines/folic-acid/pregnancy-breastfeeding-and-fertility-while-taking-folic-acid/" },
+  whoPrenatalIron: { title: "WHO • الحديد وحمض الفوليك في الحمل", url: "https://www.who.int/tools/elena/interventions/daily-iron-pregnancy" },
+  nhsFerrousSulfate: { title: "NHS • Ferrous Sulfate", url: "https://www.nhs.uk/medicines/ferrous-sulfate/" },
+  lactOralIron: { title: "LactMed • أملاح الحديد والرضاعة", url: "https://www.ncbi.nlm.nih.gov/books/NBK575923/" },
+  spsVitaminD: { title: "NHS SPS • علاج نقص Vitamin D في الحمل", url: "https://www.sps.nhs.uk/articles/vitamin-d-deficiency-treatment-during-pregnancy/" },
+  lactVitaminD: { title: "LactMed • Vitamin D والرضاعة", url: "https://www.ncbi.nlm.nih.gov/books/NBK500914/" },
+  tgaGavisconDual: { title: "TGA • تركيبة Gaviscon Dual Action Liquid Sachets", url: "https://www.tga.gov.au/resources/artg/212960" },
+  auGavisconDual: { title: "Gaviscon AU • مكونات الأكياس السائلة", url: "https://www.gaviscon.com.au/products/gaviscon-dual-action/gaviscon-dual-action-peppermint-liquid-sachets/" },
+  nhsPrenatalHeartburn: { title: "NHS • الحموضة والارتجاع في الحمل", url: "https://www.nhs.uk/pregnancy/common-symptoms/indigestion-and-heartburn/" },
+  spsLactHeartburn: { title: "NHS SPS • علاج الحموضة أثناء الرضاعة", url: "https://www.sps.nhs.uk/articles/treating-heartburn-and-dyspepsia-during-breastfeeding/" },
+  mtbCalciumCarbonate: { title: "MotherToBaby • Calcium Carbonate في الحمل والرضاعة", url: "https://www.ncbi.nlm.nih.gov/books/NBK582615/" },
+  lactAntacids: { title: "LactMed • مضادات الحموضة أثناء الرضاعة", url: "https://www.ncbi.nlm.nih.gov/books/NBK501322/" },
   auVoltarenGel: { title: "النشرة الأسترالية • Voltaren Emulgel", url: "https://www.safetyandquality.gov.au/medicine-finder/voltaren-emulgel" },
   auDermAid: { title: "النشرة الأسترالية • DermAid 1%", url: "https://www.safetyandquality.gov.au/medicine-finder/dermaid-cream" },
   auOtrivin: { title: "النشرة الأسترالية • Otrivin Adult", url: "https://www.safetyandquality.gov.au/medicine-finder/otrivin" },
@@ -1628,6 +1642,126 @@ const medicines = [
       title: "ممكن استخدامه لفترة قصيرة عند الحاجة",
       milk: "لو احتجتي مضاد حساسية مُنوّم، NHS SPS بيفضّل Chlorpheniramine. راقبي النعاس أو ضعف الرضاعة.",
       sources: ["lactChlorpheniramine","spsAntihistamines"]
+    }
+  },
+  {
+    id: "folic-acid",
+    ar: "حمض الفوليك",
+    en: "Folic Acid",
+    aliases: ["فوليك اسيد","الفوليك","فيتامين ب9","Vitamin B9","Folate"],
+    brands: [],
+    pregnancy: {
+      category: "A",
+      routeLabel: "فموي",
+      sources: ["tgaMaternity","nhsPrenatalVitamins","auFolate"],
+      review() {
+        return {
+          level: "info",
+          title: "للوقاية قبل الحمل وفي بدايته",
+          description: "الوقاية المعتادة حسب NHS هي 400 mcg يوميًا من قبل الحمل لحد نهاية الأسبوع 12. الجرعة الأعلى في حالات الخطر وعلاج نقص الفولات يحددهم الطبيب."
+        };
+      }
+    },
+    lactation: {
+      title: "مناسب أثناء الرضاعة",
+      milk: "بيوصل للبن بكميات صغيرة. ممكن تستمري عليه لو موصوف لتعويض نقص الفولات.",
+      sources: ["nhsLactFolate"]
+    }
+  },
+  {
+    id: "ferrous-sulfate",
+    ar: "كبريتات الحديد",
+    en: "Ferrous Sulfate",
+    aliases: ["حديد","عنصر الحديد","Iron","Ferrous sulphate","الحديد العنصري","Elemental iron"],
+    brands: [],
+    pregnancy: {
+      categoryStatus: "معفى كمكمّل",
+      routeLabel: "حديد فموي",
+      sources: ["tgaExempt","whoPrenatalIron","nhsFerrousSulfate","nhsPrenatalHeartburn"],
+      review() {
+        return {
+          level: "info",
+          title: "الوقاية وعلاج الأنيميا ليهم جرعات مختلفة",
+          description: "قارني العبوات على أساس كمية الحديد العنصري. علاج أنيميا نقص الحديد بيتحدد حسب صورة الدم وFerritin. سيبي ساعتين بين الحديد ومضاد الحموضة."
+        };
+      }
+    },
+    lactation: {
+      title: "مناسب أثناء الرضاعة",
+      milk: "ممكن علاج نقص الحديد عند الأم خلال الرضاعة. لو الرضيع محتاج حديد، جرعته بتتحدد له بشكل مستقل.",
+      sources: ["lactOralIron"]
+    }
+  },
+  {
+    id: "vitamin-d3",
+    ar: "فيتامين د",
+    en: "Vitamin D3",
+    aliases: ["فيتامين دال","فيتامين د٣","Vitamin D","Colecalciferol","Cholecalciferol"],
+    brands: [],
+    pregnancy: {
+      categoryStatus: "معفى كمكمّل",
+      routeLabel: "فموي",
+      sources: ["tgaExempt","nhsPrenatalVitamins","spsVitaminD"],
+      review() {
+        return {
+          level: "info",
+          title: "الوقاية تختلف عن علاج نقص Vitamin D",
+          description: "جرعة الوقاية تُراجع حسب الإرشادات المحلية وعوامل الخطورة. علاج النقص المثبت له جرعة ومتابعة حسب الحالة. راجعي إجمالي Vitamin D لو فيه مكمل حمل تاني."
+        };
+      }
+    },
+    lactation: {
+      title: "مناسب أثناء الرضاعة",
+      milk: "الجرعة المعتادة للأم ما تكفيش تغطي احتياج الرضيع من Vitamin D. مكمل الرضيع يُعطى حسب الإرشادات المحلية.",
+      sources: ["lactVitaminD"]
+    }
+  },
+  {
+    id: "gaviscon-dual-action-liquid",
+    ar: "ألجينات الصوديوم ومضادات الحموضة",
+    en: "Sodium Alginate Combination",
+    aliases: ["جافيسكون","جافسكون","جيفيسكون","الجافيسكون","Gaviscon Double Action","ارتجاع","حموضة"],
+    brands: [{ name: "Gaviscon Dual Action", aliases: ["Gaviscon Dual Action Liquid"] }],
+    pregnancy: {
+      categoryStatus: "غير مذكور",
+      routeLabel: "أكياس سائلة · Gaviscon Dual Action",
+      sources: ["tgaGavisconDual","auGavisconDual","nhsPrenatalHeartburn"],
+      review() {
+        return {
+          level: "info",
+          title: "خيار للحموضة والارتجاع في الحمل",
+          description: "التركيبة دي فيها Sodium Alginate وSodium Bicarbonate وCalcium Carbonate. سيبي ساعتين بينها وبين الحديد أو Folic Acid. راجعي محتوى الصوديوم لو موصوف لكِ تقليل الملح."
+        };
+      }
+    },
+    lactation: {
+      title: "مناسب عادةً أثناء الرضاعة",
+      milk: "تركيبات الـalginate ومضادات الحموضة ممكن تُستخدم أثناء الرضاعة. طابقي المكوّنات مع العبوة.",
+      sources: ["spsLactHeartburn"]
+    }
+  },
+  {
+    id: "calcium-carbonate-antacid",
+    ar: "كربونات الكالسيوم للحموضة",
+    en: "Calcium Carbonate (Antacid)",
+    aliases: ["كربونات الكالسيوم","كالسيوم كربونات","حموضة","Tums","تامز"],
+    brands: [],
+    pregnancy: {
+      categoryStatus: "غير مذكور",
+      routeLabel: "فموي، كمضاد حموضة",
+      sources: ["mtbCalciumCarbonate","nhsPrenatalHeartburn"],
+      review() {
+        return {
+          level: "info",
+          title: "خيار للحموضة عند الحاجة",
+          description: "التزمي بجرعة العبوة وراجعي إجمالي الكالسيوم لو بتاخدي مكمل تاني. سيبي ساعتين بينه وبين الحديد أو Folic Acid."
+        };
+      }
+    },
+    lactation: {
+      title: "مناسب عادةً أثناء الرضاعة",
+      milk: "استخدام مضاد الحموضة بالجرعات المعتادة مقبول أثناء الرضاعة.",
+      sources: ["lactAntacids","spsLactHeartburn"]
     }
   }
 ];
