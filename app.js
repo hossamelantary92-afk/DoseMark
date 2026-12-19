@@ -86,6 +86,8 @@ function displayDrugName(med, brand, heading) {
   return `<div class="drug-names">
     <${heading} lang="en" dir="ltr">${brand?.name ?? med.en}</${heading}>
     ${brand ? `<small lang="en" dir="ltr">${med.en}</small>` : ""}
+    ${med.pediatric?.route === "IV" ? `<small class="drug-route">${med.pediatric.routeLabel ?? "وريدي"} · <bdi>IV</bdi></small>` : ""}
+    ${med.pediatric?.route === "oral" ? `<small class="drug-route">معلّق فموي</small>` : ""}
   </div>`;
 }
 
@@ -265,14 +267,16 @@ function bindStrengthPicker(form, onSelect) {
 function children(med) {
   if (!med) return picker("children");
   const rule = med.pediatric;
+  const intravenous = rule.route === "IV";
   const schedules = rule.regimens?.filter(item => item.label) ?? [];
   main.innerHTML = `${medicineHeading(med, "children")}
     <div class="workspace clinical-workspace">
       <section class="panel entry-panel" aria-label="بيانات الجرعة">
         <form id="child-form" autocomplete="off">
+          ${intravenous ? `<p class="iv-context">${rule.routeLabel ?? "وريدي"} · مراجعة وصفة داخل المستشفى</p>` : ""}
           ${rule.indication || rule.regimens?.some(item => item.indication) ? `<p class="calculator-indication" id="calculator-indication" aria-live="polite"${rule.indication ? "" : " hidden"}>${rule.indication ?? ""}</p>` : ""}
           <div class="form-grid">
-            ${strengthPicker(rule.strengths)}
+            ${intravenous ? "" : strengthPicker(rule.strengths)}
             <fieldset class="age-fields${rule.doseBands ? " wide" : ""}"><legend>العمر</legend><div class="age-control">
               <input name="age" aria-label="العمر" inputmode="numeric" placeholder="مثال 4">
               <select name="ageUnit" aria-label="وحدة العمر"><option value="years">سنة</option><option value="months">شهر</option></select>
@@ -307,6 +311,7 @@ function children(med) {
 function bindCalculator(rule, schedules) {
   const form = document.querySelector("#child-form");
   const fields = form.elements;
+  const intravenous = rule.route === "IV";
   const estimate = document.querySelector("#estimate");
   const resultPanel = document.querySelector("#dose-result");
   const output = document.querySelector("#dose-output");
@@ -333,10 +338,11 @@ function bindCalculator(rule, schedules) {
   }
 
   function present(content, extra = "", presentation = {}) {
-    const { usesEstimatedWeight, strength } = presentation;
+    const { usesEstimatedWeight, strength, routeLabel } = presentation;
     resultHeading.textContent = usesEstimatedWeight ? "النتيجة التقديرية" : "النتيجة";
-    resultConcentration.hidden = !strength;
-    resultConcentration.innerHTML = strength ? `<span>تركيز العبوة</span> ${latin(strengthText(strength))}` : "";
+    resultConcentration.hidden = !strength && !routeLabel;
+    resultConcentration.innerHTML = routeLabel ? `<span>${routeLabel}</span>${latin("IV")}`
+      : strength ? `<span>تركيز العبوة</span> ${latin(strengthText(strength))}` : "";
     output.innerHTML = content;
     detailsBody.innerHTML = extra;
     details.hidden = !extra;
@@ -362,9 +368,9 @@ function bindCalculator(rule, schedules) {
   form.addEventListener("input", refresh);
   form.addEventListener("submit", event => {
     event.preventDefault();
-    const index = fields.strength.value;
-    const strength = index === "" ? null : rule.strengths[Number(index)];
-    if (!strength) {
+    const index = fields.strength?.value;
+    const strength = index ? rule.strengths[Number(index)] : null;
+    if (!intravenous && !strength) {
       if (strengthTrigger) strengthTrigger.click();
       else fields.strength.focus();
       return;
@@ -392,7 +398,7 @@ function bindCalculator(rule, schedules) {
       return;
     }
     if (weight < selectedRule.minWeight || weight > selectedRule.maxWeight || weight >= selectedRule.maxWeightExclusive) {
-      present(alertBox("warning", "راجع جرعة الروشتة", "الوزن خارج نطاق الحساب للتركيز ده. راجع النشرة."));
+      present(alertBox("warning", "راجع جرعة الروشتة", intravenous ? "الوزن خارج نطاق نظام الحقن المعروض. راجع النشرة." : "الوزن خارج نطاق الحساب للتركيز ده. راجع النشرة."));
       return;
     }
     const calculation = pediatricDoseDisplay(selectedRule, age, weight, strength);
@@ -416,14 +422,21 @@ function bindCalculator(rule, schedules) {
     const frequency = selectedRule.frequencyLabel ?? `كل <bdi dir="ltr">${interval.join("-")}</bdi> ${interval.length > 1 ? "ساعات" : "ساعة"}`;
     const dailyMg = formatSpan(calculation.doses.map(dose => dose.dailyMg));
     const cap = `${latin(dailyMg + " mg")} ${count > 2 ? `· ${amount(count)} جرعات` : ""}`;
-    const lastLabel = selectedRule.singleDose ? "الحد للجرعة الواحدة"
+    const lastLabel = intravenous ? "الإجمالي اليومي" : selectedRule.singleDose ? "الحد للجرعة الواحدة"
       : range || selectedRule.mgPerKgPerDay ? "الإجمالي اليومي" : "الحد اليومي";
     const lastValue = selectedRule.singleDose ? latin(`${selectedRule.maxMgPerDose} mg`)
       : selectedRule.maxMgPerKgPerDay ? latin(selectedRule.maxMgPerKgPerDay + " mg/kg/day") : cap;
+    const doseLabel = selectedRule.doseComponents ? "إجمالي المادتين لكل جرعة"
+      : range ? "نطاق الجرعة الواحدة" : "لكل جرعة";
+    const components = selectedRule.doseComponents?.map(({ name, fraction }) =>
+      latin(`${formatSpan(calculation.doses.map(dose => dose.mg * fraction))} mg ${name}`)).join(" + ");
     present(`${selectedRule.indication ? `<p class="dose-indication">${selectedRule.indication}</p>` : ""}
+      ${intravenous && usesEstimatedWeight ? '<p class="dose-verify-weight">أكّد الوزن المقاس قبل الإعطاء الوريدي.</p>' : ""}
       <div class="dose-metrics">
         <div class="dose-volume${range ? " dose-volume-range" : ""}" dir="ltr"><bdi>${formatSpan(quantities)}</bdi> <span>${calculation.unitLabel}</span></div>
-        <p class="dose-equivalent">${range ? "نطاق الجرعة الواحدة" : "الجرعة الأساسية"} ${latin(formatSpan(calculation.doses.map(dose => dose.mg)) + " mg")}</p>
+        ${intravenous ? `<p class="dose-equivalent">${doseLabel}</p>
+          ${components ? `<p class="dose-components">${components}</p>` : ""}`
+          : `<p class="dose-equivalent">${range ? "نطاق الجرعة الواحدة" : "الجرعة الأساسية"} ${latin(formatSpan(calculation.doses.map(dose => dose.mg)) + " mg")}</p>`}
         <div class="dose-interval">
           <p>${frequency}</p>
           ${selectedRule.asNeeded || selectedRule.timingNote ? `<span>${selectedRule.asNeeded ? "عند الحاجة" : selectedRule.timingNote}</span>` : ""}
@@ -433,10 +446,10 @@ function bindCalculator(rule, schedules) {
         <div><dt>قاعدة الجرعة</dt><dd>${latin(basis)}</dd></div>
         <div><dt>${lastLabel}</dt><dd>${lastValue}</dd>
         ${selectedRule.maxMgPerKgPerDay ? `<dd class="dose-cap">${cap}</dd>` : ""}</div>
-      </dl>`, `${usesEstimatedWeight ? '<p class="result-note">أكّد الوزن المقاس قبل الصرف.</p>' : ""}
+      </dl>`, `${usesEstimatedWeight && !intravenous ? '<p class="result-note">أكّد الوزن المقاس قبل الصرف.</p>' : ""}
       ${range ? '<p class="result-note">طابق الجرعة المحددة في الوصفة مع النطاق المناسب.</p>' : ""}
       ${selectedRule.notes ? `<p class="result-note">${selectedRule.notes}</p>` : ""}
-      ${sourceLinks(selectedRule.references.slice(0, 1))}`, { usesEstimatedWeight, strength });
+      ${sourceLinks(selectedRule.references.slice(0, 1))}`, { usesEstimatedWeight, strength, routeLabel: intravenous ? selectedRule.routeLabel ?? "وريدي" : "" });
   });
 }
 
@@ -503,7 +516,7 @@ function savedDrugs() {
 
 function referencesPage() {
   main.innerHTML = `${pageHeading("المصادر", "مصادر توصيات بطاقات الأدوية.", "book")}
-    <div class="workspace"><section class="panel"><h2>جرعات الأطفال</h2>${sourceLinks(["paed", "sfda", "weight", "rchIbu", "usCoAmoxiclav", "usAugmentinES", "usCefixime", "usCefdinir", "usAzithro", "usCetirizine", "usLoratadine", "cdcStrep", "usCephalexin", "usCefadroxil", "usClarithromycin", "usCefaclor", "usFexofenadine", "usLevocetirizine", "edaSultamicillin", "pfizerSultamicillin", "edaCephradine", "hpraCephradine", "basgFenistil", "ukVoltarol", "cpsOndansetron", "usOndansetron"])}</section>
+    <div class="workspace"><section class="panel"><h2>جرعات الأطفال</h2>${sourceLinks(["paed", "sfda", "weight", "rchIbu", "usCoAmoxiclav", "usAugmentinES", "usCefixime", "usCefdinir", "usAzithro", "usCetirizine", "usLoratadine", "cdcStrep", "usCephalexin", "usCefadroxil", "usClarithromycin", "usCefaclor", "usFexofenadine", "usLevocetirizine", "edaSultamicillin", "pfizerSultamicillin", "edaCephradine", "hpraCephradine", "basgFenistil", "ukVoltarol", "cpsOndansetron", "usOndansetron", "usUnasynIV", "usCeftriaxone", "ukCefotaxime", "usCeftazidime", "egCefoperazone"])}</section>
     <section class="panel"><h2>الحمل والرضاعة</h2>${sourceLinks(["tgaPara", "tga", "panadol", "brufen", "fdaNsaid", "bumpsIbu", "lactPara", "lactIbu", "spsIbu"])}</section></div>`;
 }
 

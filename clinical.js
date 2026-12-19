@@ -35,7 +35,12 @@ const references = {
   basgFenistil: { title: "BASG (النمسا) • Fenistil Oral Drops", url: "https://medikamente.basg.gv.at/documents/12147__DOTC_GEBR_INFO.pdf#page=4" },
   ukVoltarol: { title: "UK SmPC • Voltarol 12.5 و25 mg Suppositories", url: "https://www.medicines.org.uk/emc/product/1044/smpc" },
   cpsOndansetron: { title: "Canadian Paediatric Society • Ondansetron في الطوارئ", url: "https://cps.ca/en/documents/position/oral-ondansetron" },
-  usOndansetron: { title: "DailyMed • Ondansetron Oral Solution", url: "https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=68a4d845-0c1c-4867-bfca-c0fb11dc93cd" }
+  usOndansetron: { title: "DailyMed • Ondansetron Oral Solution", url: "https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=68a4d845-0c1c-4867-bfca-c0fb11dc93cd" },
+  usUnasynIV: { title: "Pfizer (الولايات المتحدة) • Unasyn IV", url: "https://labeling.pfizer.com/showlabeling.aspx?id=653" },
+  usCeftriaxone: { title: "DailyMed (الولايات المتحدة) • Ceftriaxone IV", url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=96f3fc1e-84f4-4e9b-91ac-19a1692f227a" },
+  ukCefotaxime: { title: "UK SmPC • Cefotaxime IV", url: "https://www.medicines.org.uk/emc/product/101951/smpc" },
+  usCeftazidime: { title: "DailyMed (الولايات المتحدة) • Tazicef IV", url: "https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=40d48c5d-650e-461b-a67b-7e65772d1b92" },
+  egCefoperazone: { title: "Pfizer (مصر) • Cefobid IV", url: "https://labeling.pfizer.com/ShowLabeling.aspx?id=16667" }
 };
 
 const medicines = [
@@ -418,6 +423,7 @@ const medicines = [
     aliases: ["سلطاميسيلين", "سولتاميسيللين"],
     brands: [{ name: "Unasyn", aliases: ["يوناسين", "يوناسن", "أوناسين"] }],
     pediatric: {
+      route: "oral",
       indication: "معلّق فموي · حسب الوصفة",
       strengths: [{ mg: 250, ml: 5 }],
       minAgeMonths: 6,
@@ -517,6 +523,109 @@ const medicines = [
       notes: "الإماهة الفموية بعد 15–30 دقيقة وفق بروتوكول الطوارئ. يُتجنّب في متلازمة QT الطويلة الخِلقية، والاستخدام الروتيني غير موصى به لو الإسهال المتوسط أو الشديد هو العرض الغالب.",
       references: ["cpsOndansetron", "usOndansetron"]
     }
+  },
+  {
+    id: "ampicillin-sulbactam",
+    ar: "أمبيسيلين سولباكتام",
+    en: "Ampicillin/Sulbactam",
+    aliases: ["Ampicillin Sulbactam", "امبيسيلين سلباكتام"],
+    brands: [{ name: "Unasyn", aliases: ["يوناسين", "يوناسن", "أوناسين", "Unasyn IV"] }],
+    pediatric: {
+      route: "IV",
+      indication: "عدوى الجلد والأنسجة الرخوة",
+      minAgeMonths: 12,
+      maxAgeMonths: 155,
+      maxWeightExclusive: 40,
+      mgPerKgPerDay: 300,
+      maxMgPerDay: 12000,
+      dosesPerDay: 4,
+      intervalHours: [6],
+      doseComponents: [{ name: "Ampicillin", fraction: 2 / 3 }, { name: "Sulbactam", fraction: 1 / 3 }],
+      notes: "النتيجة إجمالي المادتين بنسبة 2:1. من 40 كجم تُراجع جرعة البالغين. القصور الكُلوي قد يغيّر تكرار الجرعة.",
+      references: ["usUnasynIV"]
+    }
+  },
+  {
+    id: "ceftriaxone",
+    ar: "سيفترياكسون",
+    en: "Ceftriaxone",
+    aliases: ["سفترياكسون"],
+    brands: [{ name: "Rocephin", aliases: ["روسيفين"] }],
+    pediatric: {
+      route: "IV",
+      minAgeMonths: 2,
+      maxAgeMonths: 155,
+      mgPerKgPerDayRange: [50, 75],
+      maxMgPerDay: 2000,
+      regimenLabel: "الحالة في الوصفة",
+      regimens: [
+        { label: "عدوى الجلد والأنسجة الرخوة · مرة يوميًا", indication: "عدوى الجلد والأنسجة الرخوة", dosesPerDay: 1, intervalHours: [24] },
+        { label: "عدوى خطيرة خارج التهاب السحايا", indication: "عدوى خطيرة خارج التهاب السحايا", dosesPerDay: 2, intervalHours: [12] }
+      ],
+      notes: "حساب وريدي للحالتين المعروضتين. التهاب السحايا والتهاب الأذن الوسطى لهما أنظمة مختلفة في النشرة.",
+      references: ["usCeftriaxone"]
+    }
+  },
+  {
+    id: "cefotaxime",
+    ar: "سيفوتاكسيم",
+    en: "Cefotaxime",
+    aliases: ["سيفوتاكسيم صوديوم"],
+    brands: [{ name: "Claforan", aliases: ["كلافوران"] }],
+    pediatric: {
+      route: "IV",
+      indication: "عدوى بكتيرية حسّاسة · خارج بروتوكول التهاب السحايا",
+      minAgeMonths: 2,
+      maxAgeMonths: 155,
+      mgPerKgPerDayRange: [50, 150],
+      maxMgPerDay: 12000,
+      dosesPerDay: 3,
+      intervalHours: [8],
+      notes: "الحساب لنظام كل 8 ساعات حسب الوصفة. راجع البروتوكول عند القصور الكُلوي أو لو الحالة تستلزم نظامًا مختلفًا.",
+      references: ["ukCefotaxime"]
+    }
+  },
+  {
+    id: "ceftazidime",
+    ar: "سيفتازيديم",
+    en: "Ceftazidime",
+    aliases: ["سفتازيديم"],
+    brands: [
+      { name: "Fortaz", aliases: ["فورتاز"] },
+      { name: "Tazicef", aliases: ["تازيسيف"] }
+    ],
+    pediatric: {
+      route: "IV",
+      indication: "عدوى بكتيرية حسّاسة · الجرعة المعتادة في الوصفة",
+      minAgeMonths: 2,
+      maxAgeMonths: 155,
+      mgPerKg: 30,
+      maxMgPerDay: 6000,
+      dosesPerDay: 3,
+      intervalHours: [8],
+      notes: "النظام الأعلى في النشرة لحالات محددة مثل التهاب السحايا أو التليّف الكيسي أو نقص المناعة. القصور الكُلوي يحتاج مراجعة.",
+      references: ["usCeftazidime"]
+    }
+  },
+  {
+    id: "cefoperazone",
+    ar: "سيفوبيرازون",
+    en: "Cefoperazone",
+    aliases: ["سيفوبيرازون صوديوم"],
+    brands: [{ name: "Cefobid", aliases: ["سيفوبيد"] }],
+    pediatric: {
+      route: "IV",
+      routeLabel: "تسريب وريدي",
+      indication: "عدوى بكتيرية حسّاسة · نظام كل 12 ساعة",
+      minAgeMonths: 2,
+      maxAgeMonths: 143,
+      mgPerKgPerDayRange: [50, 200],
+      maxMgPerDay: 12000,
+      dosesPerDay: 2,
+      intervalHours: [12],
+      notes: "هذا النطاق لدعم مراجعة التسريب الوريدي حسب شدة العدوى والوصفة. للحقن الوريدي المباشر حدود جرعة مختلفة، وللقصور الكبدي والكلوي اعتبارات خاصة.",
+      references: ["egCefoperazone"]
+    }
   }
 ];
 
@@ -544,7 +653,7 @@ function pediatricDose(rule, age, weight, strength) {
   const target = band?.mg ?? rule.fixedMgPerDose ?? (dailyTarget === undefined ? weight * rule.mgPerKg : dailyTarget / count);
   const mg = Math.min(target, rule.maxMgPerDose ?? Infinity, allowedDaily / count);
   const dailyMg = band?.maxMgPerDay ?? Math.min(mg * count, allowedDaily);
-  return { mg, ml: strength.ml ? mg / (strength.mg / strength.ml) : null, dailyMg };
+  return { mg, ml: strength?.ml ? mg / (strength.mg / strength.ml) : null, dailyMg };
 }
 
 function pediatricDoseOptions(rule, age, weight, strength) {
@@ -573,6 +682,11 @@ function pediatricDoseDisplay(rule, age, weight, strength) {
   const step = rule.weightStepKg;
   const dosingWeight = step ? Math.floor(weight / step) * step : weight;
   const calculation = pediatricDoseOptions(rule, age, dosingWeight, strength);
+
+  if (rule.route === "IV") {
+    const doses = calculation.doses.map(dose => ({ ...dose, quantity: dose.mg }));
+    return { ...calculation, doses, unitLabel: "mg" };
+  }
 
   if (rule.doseUnit === "suppositories") {
     // Only allow whole suppositories inside both bounds of the prescribed interval.

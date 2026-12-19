@@ -148,6 +148,11 @@ select[name="strength"]{direction:ltr;text-align:right;padding-right:.7rem;paddi
 .dose-concentration{display:grid;gap:.06rem;padding:.29rem .52rem;border-radius:.56rem;
   color:var(--muted);background:var(--soft);font-size:.73rem;line-height:1.4}
 .dose-concentration bdi{font-size:.77rem;font-weight:700;color:var(--ink)}
+.drug-route{color:var(--teal)}
+.iv-context{margin:0 0 .5rem;font-size:.86rem;font-weight:700;color:var(--teal)}
+.dose-verify-weight{margin:0 0 .55rem;padding:.33rem .55rem;border-radius:.55rem;
+  color:var(--amber-ink);background:var(--amber);font-size:.8rem}
+.dose-components{margin:.22rem 0 0;font-size:.77rem;color:var(--muted);overflow-wrap:anywhere}
 .dose-indication{margin:0 0 .55rem;color:var(--muted);font-size:.85rem;line-height:1.5}
 .dose-metrics{padding:.72rem .4rem .62rem;text-align:center;border-radius:.83rem;
   background:#eaf5ef;border:1px solid #dcece3}
