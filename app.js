@@ -180,7 +180,7 @@ function strengthText({ mg, secondMg, ml }) {
   return `${mg}${secondMg ? `/${secondMg}` : ""} mg / ${ml} mL`;
 }
 
-function strengthPicker(strengths, open) {
+function strengthPicker(strengths) {
   if (strengths.length === 1) {
     return `<label class="wide">التركيز على العبوة<select name="strength" dir="ltr" required>
       <option value="" dir="rtl">اختار التركيز</option>
@@ -190,34 +190,93 @@ function strengthPicker(strengths, open) {
   return `<div class="wide">
     <span class="field-label" id="strength-label">التركيز على العبوة</span>
     <input type="hidden" name="strength" value="">
-    <details class="strength-picker"${open ? " open" : ""}>
-      <summary aria-labelledby="strength-label strength-selected">
-        <span id="strength-selected">اختار التركيز</span>
-      </summary>
-      <div class="strength-options">${strengths.map((item, i) => `
-        <button type="button" data-strength="${i}" aria-pressed="false" dir="ltr">${strengthText(item)}</button>`).join("")}
+    <button class="strength-trigger" type="button" aria-haspopup="dialog"
+        aria-expanded="false" aria-controls="strength-menu" aria-labelledby="strength-label strength-selected">
+      <span id="strength-selected">اختار التركيز</span>
+    </button>
+    <dialog class="strength-menu" id="strength-menu" aria-labelledby="strength-menu-title">
+      <div class="strength-menu-header">
+        <strong id="strength-menu-title">اختار التركيز</strong>
+        <button type="button" class="strength-dismiss" aria-label="إغلاق">×</button>
       </div>
-    </details>
+      <div class="strength-options">${strengths.map((item, i) => `
+        <button type="button" data-strength="${i}" aria-pressed="false" dir="ltr"${i === 0 ? " autofocus" : ""}>${strengthText(item)}</button>`).join("")}
+      </div>
+    </dialog>
   </div>`;
 }
 
-function children(med, openStrength) {
+function bindStrengthPicker(form, onSelect) {
+  const menu = form.querySelector(".strength-menu");
+  if (!menu) return;
+  const trigger = form.querySelector(".strength-trigger");
+  const selected = trigger.querySelector("#strength-selected");
+  const buttons = [...menu.querySelectorAll("[data-strength]")];
+  const nativeDialog = typeof menu.showModal === "function";
+
+  trigger.addEventListener("click", () => {
+    if (menu.open) return;
+    menu.classList.remove("is-anchored");
+    const field = trigger.getBoundingClientRect();
+    menu.style.setProperty("--strength-width", `${field.width}px`);
+    if (nativeDialog) menu.showModal();
+    else menu.setAttribute("open", "");
+    const menuTop = field.bottom + 6;
+    const menuFits = field.top >= 0 && menuTop + menu.offsetHeight + 12 < window.innerHeight;
+    if (menuFits) {
+      menu.style.setProperty("--strength-top", `${menuTop}px`);
+      menu.style.setProperty("--strength-left", `${field.left}px`);
+      menu.classList.add("is-anchored");
+    }
+    trigger.setAttribute("aria-expanded", "true");
+    const active = buttons.find(button => button.dataset.strength === form.elements.strength.value);
+    (active ?? buttons[0]).focus({ preventScroll: true });
+  });
+
+  function resetFocus() {
+    trigger.setAttribute("aria-expanded", "false");
+    trigger.focus({ preventScroll: true });
+  }
+
+  function dismiss() {
+    if (nativeDialog) menu.close();
+    else {
+      menu.removeAttribute("open");
+      resetFocus();
+    }
+  }
+
+  menu.addEventListener("close", resetFocus);
+  menu.querySelector(".strength-dismiss").addEventListener("click", dismiss);
+  menu.addEventListener("click", event => {
+    if (event.target === menu) dismiss();
+    const choice = event.target.closest("[data-strength]");
+    if (!choice) return;
+    form.elements.strength.value = choice.dataset.strength;
+    selected.textContent = choice.textContent.trim();
+    selected.dir = "ltr";
+    buttons.forEach(button => button.setAttribute("aria-pressed", String(button === choice)));
+    dismiss();
+    onSelect(Number(choice.dataset.strength));
+  });
+}
+
+function children(med) {
   if (!med) return picker("children");
   const rule = med.pediatric;
   const schedules = rule.regimens?.filter(item => item.label) ?? [];
-  const weightRequired = rule.requiresMeasuredWeight ? " required" : "";
   main.innerHTML = `${medicineHeading(med, "children")}
     <div class="workspace clinical-workspace">
       <section class="panel entry-panel" aria-label="بيانات الجرعة">
         <form id="child-form" autocomplete="off">
           ${rule.indication || rule.regimens?.some(item => item.indication) ? `<p class="calculator-indication" id="calculator-indication" aria-live="polite"${rule.indication ? "" : " hidden"}>${rule.indication ?? ""}</p>` : ""}
           <div class="form-grid">
-            ${strengthPicker(rule.strengths, openStrength)}
+            ${strengthPicker(rule.strengths)}
             <fieldset class="age-fields"><legend>العمر</legend><div>
               <input name="age" aria-label="العمر" inputmode="numeric" placeholder="مثال 4">
               <select name="ageUnit" aria-label="وحدة العمر"><option value="years">سنة</option><option value="months">شهر</option></select>
             </div></fieldset>
-            ${rule.doseBands ? "" : `<label>وزن مقاس (كجم)<input name="weight" inputmode="decimal" placeholder="${rule.requiresMeasuredWeight ? "الوزن الفعلي" : "لو متاح"}"${weightRequired}></label>`}
+            ${rule.doseBands ? "" : `<label>وزن مقاس (كجم)<input name="weight" inputmode="decimal" placeholder="اختياري"></label>`}
             ${schedules.length ? `<label class="wide">التكرار في الروشتة<select name="schedule" required>
               <option value="">اختار التكرار</option>${schedules.map((item, index) =>
                 `<option value="${index}">${item.label}</option>`).join("")}
@@ -249,7 +308,8 @@ function bindCalculator(rule, schedules) {
   const output = document.querySelector("#dose-output");
   const details = document.querySelector("#dose-details");
   const detailsBody = document.querySelector("#dose-details-body");
-  const concentrations = form.querySelector(".strength-picker");
+  const resultHeading = document.querySelector("#dose-heading");
+  const strengthTrigger = form.querySelector(".strength-trigger");
   const indication = form.querySelector("#calculator-indication");
 
   function ageMonths() {
@@ -258,14 +318,17 @@ function bindCalculator(rule, schedules) {
   }
 
   function refresh() {
-    const value = !rule.doseBands && !rule.requiresMeasuredWeight ? estimatedWeight(ageMonths()) : null;
+    const age = ageMonths();
+    const canEstimate = !rule.doseBands && age >= rule.minAgeMonths && age <= rule.maxAgeMonths;
+    const value = canEstimate ? estimatedWeight(age) : null;
     estimate.hidden = value === null || Boolean(fields.weight?.value.trim());
     estimate.innerHTML = estimate.hidden ? "" : `<span>وزن تقديري</span><strong>${amount(value)} كجم</strong>`;
     resultPanel.hidden = true;
     output.innerHTML = "";
   }
 
-  function present(content, extra = "") {
+  function present(content, extra = "", usesEstimatedWeight = false) {
+    resultHeading.textContent = usesEstimatedWeight ? "النتيجة التقديرية" : "النتيجة";
     output.innerHTML = content;
     detailsBody.innerHTML = extra;
     details.hidden = !extra;
@@ -279,32 +342,14 @@ function bindCalculator(rule, schedules) {
     }
   }
 
-  if (concentrations) {
-    const summary = concentrations.querySelector("summary");
-    const selected = concentrations.querySelector("#strength-selected");
-    const options = concentrations.querySelectorAll("[data-strength]");
-    concentrations.addEventListener("click", event => {
-      const option = event.target.closest("[data-strength]");
-      if (!option) return;
-      fields.strength.value = option.dataset.strength;
-      selected.textContent = option.textContent;
-      selected.dir = "ltr";
-      options.forEach(item => item.setAttribute("aria-pressed", String(item === option)));
-      if (indication && !rule.indication) {
-        const selectedRule = rule.regimens.find(item => item.strengthIndexes?.includes(Number(option.dataset.strength)));
-        indication.textContent = selectedRule?.indication ?? "";
-        indication.hidden = !indication.textContent;
-      }
-      concentrations.open = false;
-      summary.focus({ preventScroll: true });
-      refresh();
-    });
-    concentrations.addEventListener("keydown", event => {
-      if (event.key !== "Escape" || !concentrations.open) return;
-      concentrations.open = false;
-      summary.focus({ preventScroll: true });
-    });
-  }
+  bindStrengthPicker(form, index => {
+    if (indication && !rule.indication) {
+      const selectedRule = rule.regimens.find(item => item.strengthIndexes?.includes(index));
+      indication.textContent = selectedRule?.indication ?? "";
+      indication.hidden = !indication.textContent;
+    }
+    refresh();
+  });
 
   form.addEventListener("input", refresh);
   form.addEventListener("submit", event => {
@@ -312,10 +357,8 @@ function bindCalculator(rule, schedules) {
     const index = fields.strength.value;
     const strength = index === "" ? null : rule.strengths[Number(index)];
     if (!strength) {
-      if (concentrations) {
-        concentrations.open = true;
-        concentrations.querySelector("[data-strength]").focus();
-      } else fields.strength.focus();
+      if (strengthTrigger) strengthTrigger.click();
+      else fields.strength.focus();
       return;
     }
     const strengthRule = rule.regimens?.find(item => item.strengthIndexes?.includes(Number(index)));
@@ -370,7 +413,7 @@ function bindCalculator(rule, schedules) {
         </dl>
       </div>`, `${usesEstimatedWeight ? '<p class="result-note">أكّد الوزن المقاس قبل الصرف.</p>' : ""}
       ${selectedRule.notes ? `<p class="result-note">${selectedRule.notes}</p>` : ""}
-      ${sourceLinks(selectedRule.references.slice(0, 1))}`);
+      ${sourceLinks(selectedRule.references.slice(0, 1))}`, usesEstimatedWeight);
   });
 }
 
@@ -448,7 +491,7 @@ function render() {
   if (screen === "children" && !med?.pediatric) med = undefined;
   if (screen === "maternal" && !med?.pregnancy && !med?.lactation) med = undefined;
   navState(screen);
-  if (screen === "children") children(med, Boolean(previousHash && previousHash !== location.hash));
+  if (screen === "children") children(med);
   else if (screen === "maternal") maternal(med);
   else if (screen === "saved") savedDrugs();
   else if (screen === "references") referencesPage();
@@ -456,11 +499,13 @@ function render() {
   main.dataset.screen = screen;
   if (previousHash && previousHash !== location.hash) {
     window.scrollTo({ top: 0, behavior: "instant" });
-    const focus = main.querySelector(".strength-picker[open] summary") ?? main;
-    focus.focus({ preventScroll: true });
+    main.focus({ preventScroll: true });
   }
   if (screen === "maternal" && mode === "lactation") {
     document.querySelector("#lactation-card")?.scrollIntoView({ block: "start" });
+  }
+  if (screen === "children" && previousHash !== location.hash) {
+    main.querySelector(".strength-trigger")?.click();
   }
   previousHash = location.hash || "#home";
 }
