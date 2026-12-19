@@ -122,8 +122,15 @@ function picker(route) {
   const children = route === "children";
   const title = children ? "جرعات الأطفال" : "الحمل والرضاعة";
   const drugs = medicines.filter(med => children ? med.pediatric : med.pregnancy || med.lactation);
-  const availableGroups = therapeuticGroups.filter(group => drugs.some(med => med.group === group.id));
-  const filters = [{ id: "all", label: "الكل" }, ...availableGroups];
+  const availableGroups = therapeuticGroups.map(group => ({
+    ...group, count: drugs.filter(med => med.group === group.id).length
+  })).filter(group => group.count);
+
+  function filterButton(group) {
+    return `<button type="button" data-group="${group.id}" aria-pressed="${screenGroups[route] === group.id}" aria-controls="matches">
+      <span>${group.label}</span><span class="filter-count" aria-hidden="true">${group.count}</span>
+    </button>`;
+  }
   main.innerHTML = `<section class="search-hero">
     <h1>${title}</h1>
     <div class="search-input">${icon("search")}
@@ -132,7 +139,11 @@ function picker(route) {
     </div>
   </section>
   <div class="group-filters" id="drug-filters" role="group" aria-label="المجموعات العلاجية">
-    ${filters.map(group => `<button type="button" data-group="${group.id}" aria-pressed="${screenGroups[route] === group.id}">${group.label}</button>`).join("")}
+    <div class="filters-header">
+      <p>المجموعات العلاجية</p>
+      ${filterButton({ id: "all", label: "الكل", count: drugs.length })}
+    </div>
+    <div class="filter-tiles">${availableGroups.map(filterButton).join("")}</div>
   </div>
   <section class="catalog-results" id="matches" aria-label="نتائج البحث" aria-live="polite"></section>`;
 
@@ -153,7 +164,8 @@ function picker(route) {
         hits.push({ med, brand });
       }
     }
-    return hits.sort((a, b) => Number(Boolean(b.brand)) - Number(Boolean(a.brand)));
+    return hits.sort((a, b) =>
+      Number(Boolean(b.brand)) - Number(Boolean(a.brand)) || a.med.groupOrder - b.med.groupOrder);
   }
 
   function showResults() {
