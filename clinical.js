@@ -578,6 +578,7 @@ const medicines = [
       minAgeMonths: 2,
       maxAgeMonths: 155,
       mgPerKgPerDayRange: [50, 150],
+      maxMgPerDose: 3000,
       maxMgPerDay: 12000,
       dosesPerDay: 3,
       intervalHours: [8],
