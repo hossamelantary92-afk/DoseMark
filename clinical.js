@@ -1,6 +1,7 @@
 "use strict";
 
 const references = {
+  pediatricDoseRounding: { title: "JPPT • تقريب جرعات الأدوية للأطفال", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3387858/" },
   nhsPrenatalVitamins: { title: "NHS • الفيتامينات والمكملات في الحمل", url: "https://www.nhs.uk/pregnancy/keeping-well/pregnancy-vitamins-and-supplements/" },
   auFolate: { title: "Pregnancy, Birth and Baby • حمض الفوليك", url: "https://www.pregnancybirthbaby.org.au/pregnancy/nutrition-and-lifestyle/folate-and-pregnancy" },
   nhsLactFolate: { title: "NHS • Folic Acid في الحمل والرضاعة", url: "https://www.nhs.uk/medicines/folic-acid/pregnancy-breastfeeding-and-fertility-while-taking-folic-acid/" },
@@ -353,8 +354,9 @@ const medicines = [
           mgPerKgPerDay: 45,
           dosesPerDay: 2,
           intervalHours: [12],
-          notes: "الحساب على أساس Amoxicillin. مدة علاج التهاب الأذن في النشرة 10 أيام.",
-          references: ["usCoAmoxiclav"]
+          roundingCeilingMgPerDose: 875,
+          notes: "الحساب على أساس Amoxicillin. مدة علاج التهاب الأذن في النشرة 10 أيام. قد تُقرّب الجرعة إلى أقرب نصف مل بفارق لا يتجاوز 5%، والإجمالي اليومي يعكس الحجم المعروض.",
+          references: ["usCoAmoxiclav", "pediatricDoseRounding"]
         },
         {
           indication: "التهاب الأذن الوسطى المتكرر أو المستمر",
@@ -2065,15 +2067,27 @@ function pediatricDoseDisplay(rule, age, weight, strength) {
 
   const volumes = calculation.doses.map(dose => dose.ml);
   const exactDose = rule.doseBands || rule.fixedMgPerDose !== undefined;
-  const quantities = exactDose ? volumes : measurableVolumes(volumes);
-  const doses = calculation.doses.map((dose, index) => ({
-    ...dose,
-    quantity: quantities[index]
-  }));
+  const roundingCeiling = rule.roundingCeilingMgPerDose;
+  const count = rule.dosesPerDay ?? rule.maxDoses;
+  const strengthMgPerMl = strength.mg / strength.ml;
+  const maxRoundingVolume = roundingCeiling === undefined ? 0 : Math.min(
+    roundingCeiling,
+    rule.maxMgPerDose ?? Infinity,
+    (rule.maxMgPerDay ?? Infinity) / count,
+    (rule.maxMgPerKgPerDay ?? Infinity) * dosingWeight / count
+  ) / strengthMgPerMl;
+  const quantities = exactDose ? volumes : measurableVolumes(volumes, maxRoundingVolume);
+  const doses = calculation.doses.map((dose, index) => {
+    const quantity = quantities[index];
+    const dailyMg = roundingCeiling !== undefined && quantity !== dose.ml
+      ? quantity * strengthMgPerMl * count
+      : dose.dailyMg;
+    return { ...dose, quantity, dailyMg };
+  });
   return { ...calculation, doses, unitLabel: "mL" };
 }
 
-function measurableVolumes(volumes) {
+function measurableVolumes(volumes, maxRoundingVolume = 0) {
   if (volumes.some(ml => !Number.isFinite(ml) || ml <= 0)) return volumes;
 
   const halfMl = 0.5;
@@ -2081,7 +2095,10 @@ function measurableVolumes(volumes) {
   const [lower, upper] = volumes;
   const roundDown = ml => Math.floor(ml / halfMl + 1e-9) * halfMl;
   const rounded = upper === undefined || lower === upper
-    ? volumes.map(roundDown)
+    ? volumes.map(ml => {
+      const nearest = Math.round(ml / halfMl) * halfMl;
+      return nearest <= maxRoundingVolume + 1e-9 ? nearest : roundDown(ml);
+    })
     : [Math.ceil(lower / halfMl - 1e-9) * halfMl, roundDown(upper)];
 
   // Keep numeric bounds intact when half-milliliter marks do not fit the dose.
