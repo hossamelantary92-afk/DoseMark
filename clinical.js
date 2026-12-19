@@ -31,7 +31,11 @@ const references = {
   edaSultamicillin: { title: "الهيئة المصرية للدواء • Sultamicillin", url: "https://www.edaegypt.gov.eg/media/pihdjlxg/eda-antimicrobial-formulary-15january23__compressed.pdf#page=372" },
   pfizerSultamicillin: { title: "Pfizer Hong Kong • Unasyn الفموي", url: "https://labeling.pfizer.com/ShowLabeling.aspx?id=13997" },
   edaCephradine: { title: "الهيئة المصرية للدواء • Cephradine", url: "https://www.edaegypt.gov.eg/media/pihdjlxg/eda-antimicrobial-formulary-15january23__compressed.pdf#page=223" },
-  hpraCephradine: { title: "HPRA (أيرلندا) • Velosef", url: "https://assets.hpra.ie/products/Human/12750/LicenseSPC_PA0002-014-004_17052010221704.pdf" }
+  hpraCephradine: { title: "HPRA (أيرلندا) • Velosef", url: "https://assets.hpra.ie/products/Human/12750/LicenseSPC_PA0002-014-004_17052010221704.pdf" },
+  basgFenistil: { title: "BASG (النمسا) • Fenistil Oral Drops", url: "https://medikamente.basg.gv.at/documents/12147__DOTC_GEBR_INFO.pdf#page=4" },
+  ukVoltarol: { title: "UK SmPC • Voltarol 12.5 و25 mg Suppositories", url: "https://www.medicines.org.uk/emc/product/1044/smpc" },
+  cpsOndansetron: { title: "Canadian Paediatric Society • Ondansetron في الطوارئ", url: "https://cps.ca/en/documents/position/oral-ondansetron" },
+  usOndansetron: { title: "DailyMed • Ondansetron Oral Solution", url: "https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=68a4d845-0c1c-4867-bfca-c0fb11dc93cd" }
 };
 
 const medicines = [
@@ -448,6 +452,71 @@ const medicines = [
       notes: "النطاق هنا لنظام كل 12 ساعة. القصور الكُلوي قد يحتاج تعديل الجرعة أو التكرار.",
       references: ["edaCephradine", "hpraCephradine"]
     }
+  },
+  {
+    id: "dimetindene",
+    ar: "ديميتيندين",
+    en: "Dimetindene",
+    aliases: ["Dimethindene", "ديميثندين", "ديميتندين"],
+    brands: [{ name: "Fenistil", aliases: ["فينيستيل", "فنستيل"] }],
+    pediatric: {
+      indication: "أعراض الحساسية · نقط فموية",
+      strengths: [{ mg: 1, ml: 1, dropsPerMl: 20 }],
+      minAgeMonths: 12,
+      maxAgeMonths: 143,
+      minWeight: 6,
+      weightStepKg: 3,
+      doseUnit: "drops",
+      mgPerKgPerDay: 0.1,
+      maxMgPerDay: 6,
+      dosesPerDay: 3,
+      frequencyLabel: "3 مرات يوميًا",
+      notes: "جدول النشرة يستخدم أقرب وزن أقل عند الوقوع بين صفين. 1 mL يساوي 20 نقطة بقطّارة العبوة الأصلية. قد يسبب النعاس.",
+      references: ["basgFenistil"]
+    }
+  },
+  {
+    id: "diclofenac",
+    ar: "ديكلوفيناك",
+    en: "Diclofenac",
+    aliases: ["Diclofenac Sodium", "ديكلوفيناك صوديوم"],
+    brands: [{ name: "Voltarol", aliases: ["فولتارول"] }],
+    pediatric: {
+      indication: "ألم حاد بعد الجراحة · لبوس Voltarol",
+      strengths: [{ mg: 12.5 }, { mg: 25 }],
+      minAgeMonths: 72,
+      maxAgeMonths: 155,
+      doseUnit: "suppositories",
+      mgPerKgPerDayRange: [1, 2],
+      maxMgPerDay: 150,
+      timingNote: "بحد أقصى 4 أيام",
+      regimens: [
+        { label: "مرتين يوميًا", dosesPerDay: 2, frequencyLabel: "مرتين يوميًا" },
+        { label: "3 مرات يوميًا", dosesPerDay: 3, frequencyLabel: "3 مرات يوميًا" }
+      ],
+      notes: "نظام Voltarol البريطاني لألم ما بعد الجراحة. النتائج للبوس الكامل. راجع موانع الاستعمال ومضادات الالتهاب الأخرى مع الوصفة.",
+      references: ["ukVoltarol"]
+    }
+  },
+  {
+    id: "ondansetron",
+    ar: "أوندانسيترون",
+    en: "Ondansetron",
+    aliases: ["اوندانسيترون", "أوندانسترون"],
+    brands: [{ name: "Zofran", aliases: ["زوفران"] }],
+    pediatric: {
+      indication: "قيء النزلة المعوية الحادة بالطوارئ · جفاف بسيط/متوسط أو تعذّر الإماهة الفموية",
+      strengths: [{ mg: 4, ml: 5 }],
+      minAgeMonths: 6,
+      maxAgeMonths: 155,
+      singleDose: true,
+      mgPerKg: 0.15,
+      maxMgPerDose: 8,
+      dosesPerDay: 1,
+      frequencyLabel: "جرعة واحدة في الطوارئ",
+      notes: "الإماهة الفموية بعد 15–30 دقيقة وفق بروتوكول الطوارئ. يُتجنّب في متلازمة QT الطويلة الخِلقية، والاستخدام الروتيني غير موصى به لو الإسهال المتوسط أو الشديد هو العرض الغالب.",
+      references: ["cpsOndansetron", "usOndansetron"]
+    }
   }
 ];
 
@@ -475,7 +544,7 @@ function pediatricDose(rule, age, weight, strength) {
   const target = band?.mg ?? rule.fixedMgPerDose ?? (dailyTarget === undefined ? weight * rule.mgPerKg : dailyTarget / count);
   const mg = Math.min(target, rule.maxMgPerDose ?? Infinity, allowedDaily / count);
   const dailyMg = band?.maxMgPerDay ?? Math.min(mg * count, allowedDaily);
-  return { mg, ml: mg / (strength.mg / strength.ml), dailyMg };
+  return { mg, ml: strength.ml ? mg / (strength.mg / strength.ml) : null, dailyMg };
 }
 
 function pediatricDoseOptions(rule, age, weight, strength) {
@@ -498,6 +567,40 @@ function pediatricDoseOptions(rule, age, weight, strength) {
     };
   }
   return { doses: [pediatricDose(rule, age, weight, strength)] };
+}
+
+function pediatricDoseDisplay(rule, age, weight, strength) {
+  const step = rule.weightStepKg;
+  const dosingWeight = step ? Math.floor(weight / step) * step : weight;
+  const calculation = pediatricDoseOptions(rule, age, dosingWeight, strength);
+
+  if (rule.doseUnit === "suppositories") {
+    // Only allow whole suppositories inside both bounds of the prescribed interval.
+    const [lower, upper] = calculation.doses;
+    const minimum = Math.ceil(lower.mg / strength.mg - 1e-9);
+    const maximum = Math.floor(upper.mg / strength.mg + 1e-9);
+    if (minimum > maximum || maximum < 1) return null;
+    const doses = [Math.max(1, minimum), maximum].map(quantity => ({
+      quantity,
+      mg: quantity * strength.mg,
+      dailyMg: quantity * strength.mg * rule.dosesPerDay
+    }));
+    return { ...calculation, doses, unitLabel: "لبوسة" };
+  }
+
+  if (rule.doseUnit === "drops") {
+    const doses = calculation.doses.map(dose => ({
+      ...dose,
+      quantity: Math.round(dose.ml * strength.dropsPerMl)
+    }));
+    return { ...calculation, doses, unitLabel: "نقطة" };
+  }
+
+  const doses = calculation.doses.map(dose => ({
+    ...dose,
+    quantity: measurableVolume(dose.ml, rule.volumeIncrementMl)
+  }));
+  return { ...calculation, doses, unitLabel: "mL" };
 }
 
 function measurableVolume(ml, increment) {

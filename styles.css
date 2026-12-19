@@ -159,7 +159,7 @@ select[name="strength"]{direction:ltr;text-align:right;padding-right:.7rem;paddi
 .dose-equivalent bdi{color:var(--ink);font-weight:700}
 .dose-interval{width:fit-content;max-width:100%;margin:.53rem auto 0;padding-top:.39rem;
   border-top:1px solid #cddfd5;color:var(--teal);font-size:.9rem;line-height:1.4}
-.dose-interval p{font-weight:750;white-space:nowrap}
+.dose-interval p{font-weight:750}
 .dose-interval>span{display:block;font-size:.75rem;color:var(--muted);margin-top:.08rem}
 .dose-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:.66rem 0 0}
 .dose-facts>div{min-width:0}

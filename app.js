@@ -178,7 +178,7 @@ const formatSpan = values => [...new Set(values.map(value => format.format(value
 const amount = value => `<bdi dir="ltr">${format.format(value)}</bdi>`;
 const latin = value => `<bdi dir="ltr" class="numeric-unit">${value}</bdi>`;
 function strengthText({ mg, secondMg, ml }) {
-  return `${mg}${secondMg ? `/${secondMg}` : ""} mg / ${ml} mL`;
+  return ml ? `${mg}${secondMg ? `/${secondMg}` : ""} mg / ${ml} mL` : `${mg} mg لكل لبوسة`;
 }
 
 function strengthPicker(strengths) {
@@ -381,7 +381,7 @@ function bindCalculator(rule, schedules) {
       const minAge = selectedRule.minAgeMonths < 12
         ? `${amount(selectedRule.minAgeMonths)} شهور`
         : `${amount(selectedRule.minAgeMonths / 12)} سنة`;
-      present(alertBox("warning", "تأكّد من العمر", `الحساب متاح من ${minAge} لحد نهاية عمر 12 سنة.`));
+      present(alertBox("warning", "تأكّد من العمر", `الحساب متاح من ${minAge} لحد نهاية عمر ${amount(Math.floor(selectedRule.maxAgeMonths / 12))} سنة.`));
       return;
     }
 
@@ -395,9 +395,13 @@ function bindCalculator(rule, schedules) {
       present(alertBox("warning", "راجع جرعة الروشتة", "الوزن خارج نطاق الحساب للتركيز ده. راجع النشرة."));
       return;
     }
-    const calculation = pediatricDoseOptions(selectedRule, age, weight, strength);
-    const volumes = calculation.doses.map(dose => measurableVolume(dose.ml, selectedRule.volumeIncrementMl));
-    if (volumes.some(value => !Number.isFinite(value) || value < 0.01)) {
+    const calculation = pediatricDoseDisplay(selectedRule, age, weight, strength);
+    if (!calculation) {
+      present(alertBox("warning", "التركيز لا يطابق النطاق", "مفيش لبوسة كاملة من التركيز ده داخل نطاق الجرعة. راجع الوصفة."));
+      return;
+    }
+    const quantities = calculation.doses.map(dose => dose.quantity);
+    if (quantities.some(value => !Number.isFinite(value) || value < 0.01)) {
       present(alertBox("warning", "تأكّد من البيانات", "راجع الوزن والتركيز لتحديد جرعة قابلة للقياس."));
       return;
     }
@@ -409,21 +413,25 @@ function bindCalculator(rule, schedules) {
       : selectedRule.mgPerKgPerDay ? `${selectedRule.mgPerKgPerDay} mg/kg/day`
         : `${selectedRule.mgPerKg} mg/kg/dose`;
     const interval = selectedRule.intervalHours;
+    const frequency = selectedRule.frequencyLabel ?? `كل <bdi dir="ltr">${interval.join("-")}</bdi> ${interval.length > 1 ? "ساعات" : "ساعة"}`;
     const dailyMg = formatSpan(calculation.doses.map(dose => dose.dailyMg));
     const cap = `${latin(dailyMg + " mg")} ${count > 2 ? `· ${amount(count)} جرعات` : ""}`;
-    const lastLabel = range || selectedRule.mgPerKgPerDay ? "الإجمالي اليومي" : "الحد اليومي";
+    const lastLabel = selectedRule.singleDose ? "الحد للجرعة الواحدة"
+      : range || selectedRule.mgPerKgPerDay ? "الإجمالي اليومي" : "الحد اليومي";
+    const lastValue = selectedRule.singleDose ? latin(`${selectedRule.maxMgPerDose} mg`)
+      : selectedRule.maxMgPerKgPerDay ? latin(selectedRule.maxMgPerKgPerDay + " mg/kg/day") : cap;
     present(`${selectedRule.indication ? `<p class="dose-indication">${selectedRule.indication}</p>` : ""}
       <div class="dose-metrics">
-        <div class="dose-volume${range ? " dose-volume-range" : ""}" dir="ltr"><bdi>${formatSpan(volumes)}</bdi> <span>mL</span></div>
+        <div class="dose-volume${range ? " dose-volume-range" : ""}" dir="ltr"><bdi>${formatSpan(quantities)}</bdi> <span>${calculation.unitLabel}</span></div>
         <p class="dose-equivalent">${range ? "نطاق الجرعة الواحدة" : "الجرعة الأساسية"} ${latin(formatSpan(calculation.doses.map(dose => dose.mg)) + " mg")}</p>
         <div class="dose-interval">
-          <p>كل <bdi dir="ltr">${interval.join("-")}</bdi> ${interval.length > 1 ? "ساعات" : "ساعة"}</p>
+          <p>${frequency}</p>
           ${selectedRule.asNeeded || selectedRule.timingNote ? `<span>${selectedRule.asNeeded ? "عند الحاجة" : selectedRule.timingNote}</span>` : ""}
         </div>
       </div>
       <dl class="dose-facts">
         <div><dt>قاعدة الجرعة</dt><dd>${latin(basis)}</dd></div>
-        <div><dt>${lastLabel}</dt><dd>${selectedRule.maxMgPerKgPerDay ? latin(selectedRule.maxMgPerKgPerDay + " mg/kg/day") : cap}</dd>
+        <div><dt>${lastLabel}</dt><dd>${lastValue}</dd>
         ${selectedRule.maxMgPerKgPerDay ? `<dd class="dose-cap">${cap}</dd>` : ""}</div>
       </dl>`, `${usesEstimatedWeight ? '<p class="result-note">أكّد الوزن المقاس قبل الصرف.</p>' : ""}
       ${range ? '<p class="result-note">طابق الجرعة المحددة في الوصفة مع النطاق المناسب.</p>' : ""}
@@ -495,7 +503,7 @@ function savedDrugs() {
 
 function referencesPage() {
   main.innerHTML = `${pageHeading("المصادر", "مصادر توصيات بطاقات الأدوية.", "book")}
-    <div class="workspace"><section class="panel"><h2>جرعات الأطفال</h2>${sourceLinks(["paed", "sfda", "weight", "rchIbu", "usCoAmoxiclav", "usAugmentinES", "usCefixime", "usCefdinir", "usAzithro", "usCetirizine", "usLoratadine", "cdcStrep", "usCephalexin", "usCefadroxil", "usClarithromycin", "usCefaclor", "usFexofenadine", "usLevocetirizine", "edaSultamicillin", "pfizerSultamicillin", "edaCephradine", "hpraCephradine"])}</section>
+    <div class="workspace"><section class="panel"><h2>جرعات الأطفال</h2>${sourceLinks(["paed", "sfda", "weight", "rchIbu", "usCoAmoxiclav", "usAugmentinES", "usCefixime", "usCefdinir", "usAzithro", "usCetirizine", "usLoratadine", "cdcStrep", "usCephalexin", "usCefadroxil", "usClarithromycin", "usCefaclor", "usFexofenadine", "usLevocetirizine", "edaSultamicillin", "pfizerSultamicillin", "edaCephradine", "hpraCephradine", "basgFenistil", "ukVoltarol", "cpsOndansetron", "usOndansetron"])}</section>
     <section class="panel"><h2>الحمل والرضاعة</h2>${sourceLinks(["tgaPara", "tga", "panadol", "brufen", "fdaNsaid", "bumpsIbu", "lactPara", "lactIbu", "spsIbu"])}</section></div>`;
 }
 
