@@ -24,10 +24,16 @@ function icon(name) {
   return `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shapes[name]}</svg>`;
 }
 
+const legacySuppositories = new Map([
+  ["paracetamol-suppositories", "paracetamol"],
+  ["ibuprofen-suppositories", "ibuprofen"]
+]);
+
 function getSaved() {
   try {
     const stored = JSON.parse(localStorage.getItem("dosemark-favorites") ?? "[]");
-    return Array.isArray(stored) ? stored.filter(id => medicines.some(item => item.id === id)) : [];
+    return Array.isArray(stored) ? [...new Set(stored.map(id => legacySuppositories.get(id) ?? id)
+      .filter(id => medicines.some(item => item.id === id)))] : [];
   } catch {
     return [];
   }
@@ -307,9 +313,16 @@ function bindStrengthPicker(form, onSelect) {
   });
 }
 
-function children(med) {
+function children(med, mode) {
   if (!med) return picker("children");
-  const rule = med.pediatric;
+  const suppository = med.pediatric.suppository;
+  const rectal = mode === "suppositories" && Boolean(suppository);
+  const rule = rectal ? suppository : med.pediatric;
+  const heading = medicineHeading(med, "children");
+  const forms = suppository ? `<nav class="dose-form-options" aria-label="الشكل الدوائي">
+    <a class="action-link" href="#children/${med.id}"${rectal ? "" : ' aria-current="page"'}>فموي</a>
+    <a class="action-link" href="#children/${med.id}/suppositories"${rectal ? ' aria-current="page"' : ""}>تحاميل</a>
+  </nav>` : "";
   if (rule.reference) {
     const { title, facts, note } = rule.reference;
     main.innerHTML = `${medicineHeading(med, "children")}
@@ -325,8 +338,9 @@ function children(med) {
   const sachets = rule.doseUnit === "sachets";
   const ageOnly = sachets || Boolean(rule.doseBands);
   const schedules = rule.regimens?.filter(item => item.label) ?? [];
-  main.innerHTML = `${medicineHeading(med, "children")}
+  main.innerHTML = `${heading}
     <div class="workspace clinical-workspace">
+      ${forms}
       <section class="panel entry-panel" aria-label="بيانات الجرعة">
         <form id="child-form" autocomplete="off">
           ${intravenous ? `<p class="iv-context">${rule.routeLabel ?? "وريدي"} · مراجعة وصفة داخل المستشفى</p>` : ""}
@@ -337,7 +351,7 @@ function children(med) {
               <input name="age" aria-label="العمر" inputmode="numeric" placeholder="مثال 4">
               <select name="ageUnit" aria-label="وحدة العمر"><option value="years">سنة</option><option value="months">شهر</option></select>
             </div></fieldset>
-            ${ageOnly ? "" : `<label>وزن مقاس (كجم)<input name="weight" inputmode="decimal" placeholder="اختياري"></label>`}
+            ${ageOnly ? "" : `<label>وزن مقاس (كجم)<input name="weight" inputmode="decimal" placeholder="${rectal ? "الوزن المقاس" : "اختياري"}"></label>`}
             ${schedules.length ? `<label class="wide">${rule.regimenLabel ?? "التكرار في الروشتة"}<select name="schedule" required>
               <option value="">${rule.regimenLabel ? "اختار الحالة" : "اختار التكرار"}</option>${schedules.map((item, index) =>
                 `<option value="${index}">${item.label}</option>`).join("")}
@@ -360,6 +374,12 @@ function children(med) {
           </details>
         </div>
       </section>
+      ${rectal && rule.labelReference ? `<details class="panel pediatric-reference">
+        <summary>${rule.labelReference.title}</summary>
+        <dl>${rule.labelReference.facts.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join("")}</dl>
+        <p class="reference-note">${rule.labelReference.note}</p>
+        ${sources(rule.references)}
+      </details>` : ""}
     </div>`;
   bindCalculator(rule, schedules);
 }
@@ -376,6 +396,7 @@ function bindCalculator(rule, schedules) {
   const resultHeading = document.querySelector("#dose-heading");
   const resultConcentration = document.querySelector("#dose-concentration");
   const strengthTrigger = form.querySelector(".strength-trigger");
+  const labeledSuppositories = rule.doseUnit === "labeledSuppositories";
   const indication = form.querySelector("#calculator-indication");
 
   function ageMonths() {
@@ -393,7 +414,7 @@ function bindCalculator(rule, schedules) {
     const schedule = chosenSchedule();
     const minAge = schedule?.minAgeMonths ?? rule.minAgeMonths;
     const maxAge = schedule?.maxAgeMonths ?? rule.maxAgeMonths;
-    const canEstimate = fields.weight && age >= minAge && age <= maxAge;
+    const canEstimate = !labeledSuppositories && fields.weight && age >= minAge && age <= maxAge;
     const value = canEstimate ? estimatedWeight(age) : null;
     estimate.hidden = value === null || Boolean(fields.weight?.value.trim());
     estimate.innerHTML = estimate.hidden ? "" : `<span>وزن تقديري</span><strong>${amount(value)} كجم</strong>`;
@@ -474,11 +495,21 @@ function bindCalculator(rule, schedules) {
       return;
     }
 
-    const usesEstimatedWeight = Boolean(fields.weight) && fields.weight.value.trim() === "";
+    const usesEstimatedWeight = !labeledSuppositories && Boolean(fields.weight) && fields.weight.value.trim() === "";
     const weight = usesEstimatedWeight ? estimatedWeight(age) : readNumber(fields.weight?.value);
     if (fields.weight && (!Number.isFinite(weight) || weight <= 0 || weight > 150)) {
       present(alertBox("warning", "تأكّد من الوزن", "اكتب الوزن المقاس بالكيلو."));
       return;
+    }
+    if (labeledSuppositories) {
+      const band = labeledSuppositoryBand(strength, age, weight);
+      if (!band) {
+        present(alertBox("warning", "العمر والوزن خارج نطاق التركيز", "راجع تركيز العبوة ونشرة المستحضر."));
+        return;
+      }
+      selectedRule.maxDoses = band.maxDoses;
+      selectedRule.intervalHours = band.interval;
+      selectedRule.references = strength.references;
     }
     if (weight < selectedRule.minWeight || weight > selectedRule.maxWeight || weight >= selectedRule.maxWeightExclusive) {
       present(alertBox("warning", "راجع جرعة الروشتة", intravenous ? "الوزن خارج نطاق نظام الحقن المعروض. راجع النشرة." : "الوزن خارج نطاق الحساب للتركيز ده. راجع النشرة."));
@@ -498,7 +529,7 @@ function bindCalculator(rule, schedules) {
     const range = calculation.range;
     const result = calculation.doses[0];
     const basis = range ? `${formatSpan(range)} ${calculation.unit}`
-      : selectedRule.doseBands ? `${format.format(result.mg)} mg/dose`
+      : selectedRule.doseBands || labeledSuppositories ? `${format.format(result.mg)} mg/dose`
       : selectedRule.mgPerKgPerDay ? `${selectedRule.mgPerKgPerDay} mg/kg/day`
         : `${selectedRule.mgPerKg} mg/kg/dose`;
     const interval = selectedRule.intervalHours;
@@ -601,18 +632,19 @@ function savedDrugs() {
 
 function referencesPage() {
   main.innerHTML = `${pageHeading("المصادر", "مصادر توصيات بطاقات الأدوية.", "book")}
-    <div class="workspace"><section class="panel"><h2>جرعات الأطفال</h2>${sourceLinks(["paed", "sfda", "weight", "rchIbu", "usCoAmoxiclav", "usAugmentinES", "usCefixime", "usCefdinir", "usAzithro", "usCetirizine", "usLoratadine", "cdcStrep", "usCephalexin", "usCefadroxil", "usClarithromycin", "usCefaclor", "usFexofenadine", "usLevocetirizine", "edaSultamicillin", "pfizerSultamicillin", "edaCephradine", "hpraCephradine", "basgFenistil", "ukVoltarol", "cpsOndansetron", "usOndansetron", "usUnasynIV", "usCeftriaxone", "ukCefotaxime", "usCeftazidime", "egCefoperazone", "edaDomperidone", "sfdaDomperidone", "cortiplexManufacturer", "ucsfAmoxicillinAOM", "usAmoxicillinSusp", "whoORS", "msfORS", "whoZinc", "whoZincStrength", "emcMovicolChild", "ansmForlax4", "ansmForlax10", "emcVentolin", "nhsSpacer", "nhsAsthma"])}</section>
+    <div class="workspace"><section class="panel"><h2>جرعات الأطفال</h2>${sourceLinks(["paed", "sfda", "weight", "rchIbu", "usCoAmoxiclav", "usAugmentinES", "usCefixime", "usCefdinir", "usAzithro", "usCetirizine", "usLoratadine", "cdcStrep", "usCephalexin", "usCefadroxil", "usClarithromycin", "usCefaclor", "usFexofenadine", "usLevocetirizine", "edaSultamicillin", "pfizerSultamicillin", "edaCephradine", "hpraCephradine", "basgFenistil", "ukVoltarol", "ukAlvedonSuppositories", "frEfferalgan80", "frEfferalgan150", "frEfferalgan300", "ieNurofenSuppositories", "deNurofenSuppositories", "cpsOndansetron", "usOndansetron", "usUnasynIV", "usCeftriaxone", "ukCefotaxime", "usCeftazidime", "egCefoperazone", "edaDomperidone", "sfdaDomperidone", "cortiplexManufacturer", "ucsfAmoxicillinAOM", "usAmoxicillinSusp", "whoORS", "msfORS", "whoZinc", "whoZincStrength", "emcMovicolChild", "ansmForlax4", "ansmForlax10", "emcVentolin", "nhsSpacer", "nhsAsthma"])}</section>
     <section class="panel"><h2>الحمل والرضاعة</h2>${sourceLinks(["tga", ...new Set(medicines.flatMap(med => [...(med.pregnancy?.sources ?? []), ...(med.lactation?.sources ?? [])]).filter(id => id !== "tga"))])}</section></div>`;
 }
 
 function render() {
   const [requested, id, mode] = location.hash.slice(1).split("/");
   screen = ["children", "maternal", "saved", "references"].includes(requested) ? requested : "home";
-  let med = medicines.find(item => item.id === id);
+  const legacyRectal = screen === "children" ? legacySuppositories.get(id) : undefined;
+  let med = medicines.find(item => item.id === (legacyRectal ?? id));
   if (screen === "children" && !med?.pediatric) med = undefined;
   if (screen === "maternal" && !med?.pregnancy && !med?.lactation) med = undefined;
   navState(screen);
-  if (screen === "children") children(med);
+  if (screen === "children") children(med, legacyRectal ? "suppositories" : mode);
   else if (screen === "maternal") maternal(med);
   else if (screen === "saved") savedDrugs();
   else if (screen === "references") referencesPage();

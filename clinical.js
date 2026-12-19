@@ -118,6 +118,9 @@ const references = {
   edaCephradine: { title: "الهيئة المصرية للدواء • Cephradine", url: "https://www.edaegypt.gov.eg/media/pihdjlxg/eda-antimicrobial-formulary-15january23__compressed.pdf#page=223" },
   hpraCephradine: { title: "HPRA (أيرلندا) • Velosef", url: "https://assets.hpra.ie/products/Human/12750/LicenseSPC_PA0002-014-004_17052010221704.pdf" },
   basgFenistil: { title: "BASG (النمسا) • Fenistil Oral Drops", url: "https://medikamente.basg.gv.at/documents/12147__DOTC_GEBR_INFO.pdf#page=4" },
+  frEfferalgan80: { title: "النشرة الفرنسية • Efferalgan 80 mg", url: "https://base-donnees-publique.medicaments.gouv.fr/medicament/60298455/extrait" },
+  frEfferalgan150: { title: "النشرة الفرنسية • Efferalgan 150 mg", url: "https://base-donnees-publique.medicaments.gouv.fr/medicament/64675665/extrait" },
+  frEfferalgan300: { title: "النشرة الفرنسية • Efferalgan 300 mg", url: "https://base-donnees-publique.medicaments.gouv.fr/medicament/61128406/extrait" },
   ukAlvedonSuppositories: { title: "UK SmPC • تحاميل Alvedon 60 و125 و250 mg", url: "https://www.medicines.org.uk/emc/product/100694/smpc" },
   ieNurofenSuppositories: { title: "HPRA أيرلندا • تحاميل Nurofen 60 mg", url: "https://assets.hpra.ie/products/Human/23658/Licence_PA0979-032-007_15012025103121.pdf" },
   deNurofenSuppositories: { title: "النشرة الألمانية • تحاميل Nurofen Junior 125 mg", url: "https://fachinformation.srz.de/pdf/reckittbenckiser/nurofenjunior125mgz%C3%A4pfchen.pdf" },
@@ -160,7 +163,7 @@ const medicines = [
     groupOrder: 1,
     ar: "باراسيتامول",
     en: "Paracetamol",
-    aliases: ["acetaminophen", "أسيتامينوفين"],
+    aliases: ["acetaminophen", "أسيتامينوفين", "Alvedon", "Efferalgan", "باراسيتامول تحاميل", "باراسيتامول لبوس", "تحاميل خافض حرارة"],
     brands: [
       { name: "Panadol", aliases: ["بنادول", "بانادول"] },
       { name: "Fevadol", aliases: ["فيفادول"] },
@@ -170,6 +173,36 @@ const medicines = [
       { name: "Adol", aliases: ["أدول"] }
     ],
     pediatric: {
+      suppository: {
+        indication: "حرارة أو ألم · باراسيتامول تحاميل",
+        doseUnit: "labeledSuppositories",
+        minAgeMonths: 3,
+        maxAgeMonths: 119,
+        asNeeded: true,
+        notes: "الجرعة تخص Efferalgan بالتركيز المختار. تجنّب الجمع مع أي مستحضر آخر فيه باراسيتامول. في حالات الجفاف أو سوء التغذية أو مشاكل الكبد أو الكُلى، راجع النشرة قبل الاستخدام.",
+        strengths: [
+          { mg: 80, label: "Efferalgan 80 mg", references: ["frEfferalgan80"], labeledBands: [
+            { minAge: 3, maxAge: 4, minWeight: 4, maxWeight: 6, maxDoses: 4, interval: [6] }
+          ] },
+          { mg: 150, label: "Efferalgan 150 mg", references: ["frEfferalgan150"], labeledBands: [
+            { minAge: 6, maxAge: 24, minWeight: 8, maxWeight: 12, maxDoses: 4, interval: [6] }
+          ] },
+          { mg: 300, label: "Efferalgan 300 mg", references: ["frEfferalgan300"], labeledBands: [
+            { minAge: 48, maxAge: 119, minWeight: 15, maxWeight: 24, maxDoses: 4, interval: [6] }
+          ] }
+        ],
+        references: ["ukAlvedonSuppositories"],
+        labelReference: {
+          title: "تحاميل Alvedon للحرارة حسب العمر والوزن",
+          facts: [
+            ["<bdi>60 mg</bdi> لكل تحميلة","أمثلة النشرة للجرعة الواحدة: تحميلة عند 3 شهور و5 كجم، وتحميلتان عند سنة و10 كجم."],
+            ["<bdi>125 mg</bdi> لكل تحميلة","من سنة إلى 5 سنين. أمثلة النشرة: تحميلة عند سنة و10 كجم، وتحميلتان عند 5 سنين و20 كجم."],
+            ["<bdi>250 mg</bdi> لكل تحميلة","من 6 إلى 12 سنة. أمثلة النشرة: تحميلة عند 6 سنين و20 كجم، وتحميلتان عند 12 سنة و40 كجم."],
+            ["التكرار والحد اليومي","فاصل لا يقل عن 4 ساعات، وبحد أقصى 4 جرعات خلال 24 ساعة."]
+          ],
+          note: "الأرقام تخص Alvedon وتُراجع حسب الوزن المقاس والعمر. تُستخدم التحاميل كاملة. تجنّب الجمع مع أي مستحضر تاني فيه باراسيتامول. الحرارة تحت 3 شهور تستدعي تقييمًا طبيًا."
+        }
+      },
       form: "سائل فموي، مادة فعالة واحدة",
       activeIngredient: "Paracetamol",
       volumeIncrementMl: 0.5,
@@ -208,13 +241,32 @@ const medicines = [
     groupOrder: 2,
     ar: "إيبوبروفين",
     en: "Ibuprofen",
-    aliases: ["ايبوبروفن"],
+    aliases: ["ايبوبروفن", "Nurofen Junior", "إيبوبروفين تحاميل", "إيبوبروفين لبوس", "تحاميل خافض حرارة"],
     brands: [
       { name: "Brufen", aliases: ["بروفين", "بروفن"] },
       { name: "Nurofen", aliases: ["نوروفين"] },
       { name: "Advil", aliases: ["ادفيل"] }
     ],
     pediatric: {
+      suppository: {
+        indication: "حرارة أو ألم · إيبوبروفين تحاميل",
+        doseUnit: "labeledSuppositories",
+        minAgeMonths: 3,
+        maxAgeMonths: 72,
+        asNeeded: true,
+        notes: "الجرعة تخص Nurofen بالتركيز المختار. راجع الاستخدام في حالة الجفاف أو مرض الكلى. تجنّب الجمع مع إيبوبروفين فموي أو مضاد التهاب غير ستيرويدي آخر.",
+        strengths: [
+          { mg: 60, label: "Nurofen 60 mg", references: ["ieNurofenSuppositories"], labeledBands: [
+            { minAge: 3, maxAge: 9, minWeight: 6, maxWeight: 8, maxDoses: 3, interval: [6, 8] },
+            { minAge: 9, maxAge: 24, minWeight: 8, maxWeight: 12, maxDoses: 4, interval: [6] }
+          ] },
+          { mg: 125, label: "Nurofen Junior 125 mg", references: ["deNurofenSuppositories"], labeledBands: [
+            { minAge: 24, maxAge: 48, minWeight: 12.5, maxWeight: 17, maxDoses: 3, interval: [6, 8] },
+            { minAge: 48, maxAge: 72, minWeight: 17, maxWeight: 20.5, maxDoses: 4, interval: [6] }
+          ] }
+        ],
+        references: ["ieNurofenSuppositories","deNurofenSuppositories"]
+      },
       indication: "ألم حاد",
       strengths: [{ mg: 100, ml: 5 }],
       minAgeMonths: 6,
@@ -251,50 +303,6 @@ const medicines = [
       title: "من الخيارات المفضّلة عند الحاجة",
       milk: "انتقاله للبن قليل جدًا. التوصية العامة هنا تخص الرضيع السليم مكتمل الحمل.",
       sources: ["lactIbu", "spsIbu"]
-    }
-  },
-  {
-    id: "paracetamol-suppositories",
-    group: "pain",
-    groupOrder: 1.5,
-    ar: "باراسيتامول تحاميل",
-    en: "Paracetamol (Suppositories)",
-    aliases: ["acetaminophen suppositories", "باراسيتامول لبوس", "تحاميل خافض حرارة"],
-    brands: [{ name: "Alvedon", aliases: ["ألفيدون"] }],
-    pediatric: {
-      references: ["ukAlvedonSuppositories"],
-      reference: {
-        title: "تحاميل Alvedon للحرارة حسب العمر والوزن",
-        facts: [
-          ["<bdi>60 mg</bdi> لكل تحميلة", "أمثلة النشرة للجرعة الواحدة: تحميلة عند 3 شهور و5 كجم، وتحميلتان عند سنة و10 كجم."],
-          ["<bdi>125 mg</bdi> لكل تحميلة", "من سنة إلى 5 سنين. أمثلة النشرة: تحميلة عند سنة و10 كجم، وتحميلتان عند 5 سنين و20 كجم."],
-          ["<bdi>250 mg</bdi> لكل تحميلة", "من 6 إلى 12 سنة. أمثلة النشرة: تحميلة عند 6 سنين و20 كجم، وتحميلتان عند 12 سنة و40 كجم."],
-          ["التكرار والحد اليومي", "فاصل لا يقل عن 4 ساعات، وبحد أقصى 4 جرعات خلال 24 ساعة."]
-        ],
-        note: "الأرقام تخص Alvedon وتُراجع حسب الوزن المقاس والعمر. تُستخدم التحاميل كاملة. تجنّب الجمع مع أي مستحضر تاني فيه باراسيتامول. الحرارة تحت 3 شهور تستدعي تقييمًا طبيًا."
-      }
-    }
-  },
-  {
-    id: "ibuprofen-suppositories",
-    group: "pain",
-    groupOrder: 2.5,
-    ar: "إيبوبروفين تحاميل",
-    en: "Ibuprofen (Suppositories)",
-    aliases: ["ايبوبروفين لبوس", "إيبوبروفين لبوس", "تحاميل خافض حرارة"],
-    brands: [{ name: "Nurofen Suppositories", aliases: ["Nurofen", "Nurofen Junior", "نوروفين", "نوروفين تحاميل", "نوروفين لبوس"] }],
-    pediatric: {
-      references: ["ieNurofenSuppositories", "deNurofenSuppositories"],
-      reference: {
-        title: "تحاميل Nurofen للحرارة حسب الوزن المقاس والعمر",
-        facts: [
-          ["<bdi>60 mg</bdi> · 6–8 كجم · 3–9 شهور", "تحميلة واحدة كل 6–8 ساعات عند الحاجة، بحد أقصى 3 خلال 24 ساعة."],
-          ["<bdi>60 mg</bdi> · 8–12 كجم · 9 شهور إلى سنتين", "تحميلة واحدة بفاصل 6 ساعات على الأقل، بحد أقصى 4 خلال 24 ساعة."],
-          ["<bdi>125 mg</bdi> · 12.5–17 كجم · 2–4 سنين", "تحميلة واحدة كل 6–8 ساعات عند الحاجة، بحد أقصى 3 خلال 24 ساعة."],
-          ["<bdi>125 mg</bdi> · 17–20.5 كجم · 4–6 سنين", "تحميلة واحدة بفاصل 6 ساعات على الأقل، بحد أقصى 4 خلال 24 ساعة."]
-        ],
-        note: "طابق التركيز والعمر والوزن مع نشرة العبوة. عند تداخل الفئات أو اختلاف العمر والوزن، راجع النشرة قبل اختيار التكرار. راجع الاستخدام لو الطفل عنده جفاف أو مرض كلوي، وتجنّب الجمع مع إيبوبروفين فموي أو أي مضاد التهاب غير ستيرويدي آخر."
-      }
     }
   },
   {
@@ -2016,6 +2024,10 @@ function pediatricDoseOptions(rule, age, weight, strength) {
 function pediatricDoseDisplay(rule, age, weight, strength) {
   const step = rule.weightStepKg;
   const dosingWeight = step ? Math.floor(weight / step) * step : weight;
+  if (rule.doseUnit === "labeledSuppositories") {
+    return { doses: [{ quantity: 1, mg: strength.mg, dailyMg: strength.mg * rule.maxDoses }], unitLabel: "تحميلة" };
+  }
+
   const calculation = pediatricDoseOptions(rule, age, dosingWeight, strength);
 
   if (rule.route === "IV") {
@@ -2062,4 +2074,9 @@ function measurableVolume(ml, increment) {
   // Preserve precision when rounding to the wider graduation would increase the dose.
   const finer = Math.floor((ml + tolerance) * 10) / 10;
   return finer > 0 ? finer : ml;
+}
+
+function labeledSuppositoryBand(strength, age, weight) {
+  return strength.labeledBands.find(band => age >= band.minAge && age <= band.maxAge
+    && weight >= band.minWeight && weight <= band.maxWeight);
 }

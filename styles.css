@@ -261,3 +261,6 @@ select[name="strength"]{direction:ltr;text-align:right;padding-right:.7rem;paddi
   .drug-group{padding:.65rem}
   .catalog-results{gap:.75rem}
 }
+
+.dose-form-options{display:flex;gap:.5rem;align-items:center}
+.dose-form-options [aria-current="page"]{background:var(--teal);color:white}
