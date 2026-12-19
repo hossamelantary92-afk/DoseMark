@@ -179,17 +179,7 @@ select[name="strength"]{direction:ltr;text-align:right;padding-right:.7rem;paddi
 .dose-facts dd{margin:.05rem 0 0;color:var(--ink);font-weight:700;font-size:.88rem;font-variant-numeric:tabular-nums}
 .dose-facts .numeric-unit{white-space:normal;overflow-wrap:anywhere}
 .dose-facts .dose-cap{font-size:.75rem;color:var(--muted);font-weight:400}
-.dose-details{margin:.66rem 0 -.35rem;border-top:1px solid var(--line)}
-.dose-details summary{min-height:44px;display:flex;justify-content:space-between;align-items:center;
-  gap:.6rem;list-style:none;cursor:pointer;color:var(--teal);font-size:.83rem;font-weight:700}
-.dose-details summary::-webkit-details-marker{display:none}
-.dose-details summary span{display:inline-flex;gap:.38rem;align-items:center}
-.dose-details summary svg{width:.94rem;height:.94rem;flex:none}
-.dose-details summary::after{content:"";width:.42rem;height:.42rem;margin-inline-end:.18rem;
-  border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);flex:none}
-.dose-details[open] summary::after{transform:rotate(225deg)}
-.dose-details>div{padding-bottom:.5rem;font-size:.82rem}
-.dose-details .source-list{margin-top:.3rem}
+.source-list{margin-top:.3rem}
 .dose-details p+p{margin-top:.25rem}
 .source-list{list-style:none;padding:0;margin:.55rem 0 0}
 .source-list a{display:flex;align-items:center;gap:.4rem;padding:.18rem 0}
@@ -269,3 +259,19 @@ select[name="strength"]{direction:ltr;text-align:right;padding-right:.7rem;paddi
 .suppository-guide strong{display:block;margin-block-end:.35rem}
 .suppository-guide small{display:block;margin-block-start:.35rem;color:var(--muted)}
 #suppository-guide-options>div{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.15rem .75rem;padding-block:.15rem}
+
+.header-actions{display:flex;align-items:center;gap:clamp(.45rem,2vw,1.2rem)}
+.settings-link{min-height:2.65rem;display:inline-flex;align-items:center;color:var(--teal);font-size:.87rem;font-weight:700;padding-inline:.65rem;border-radius:.65rem}
+.settings-link[aria-current]{background:var(--mint)}
+.settings-details{margin-block-end:1rem}
+.settings-details .action-link{margin-block-start:.65rem}
+.settings-details dd{margin-inline-start:0}
+.settings-details dl>div{margin-block:.55rem}
+.dose-line{display:flex;justify-content:center;align-items:baseline;gap:clamp(.25rem,1.5vw,.6rem);flex-wrap:wrap}
+.dose-line .dose-volume{white-space:nowrap}
+.dose-frequency{font-size:clamp(.9rem,3.8vw,1.22rem);font-weight:750}
+.dose-slash{font-size:1.05rem;color:var(--muted)}
+.dose-facts-three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.dose-facts-three>div{padding-inline:.35rem}
+.dose-facts-three>div+div{padding-inline-start:.43rem}
+.dose-facts-three dt,.dose-facts-three dd{overflow-wrap:anywhere}

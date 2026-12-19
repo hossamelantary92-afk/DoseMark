@@ -3,6 +3,7 @@
 const main = document.querySelector("#main");
 const homeMarkup = main.innerHTML.trim();
 const status = document.querySelector("#status");
+const settingsLink = document.querySelector("#settings-link");
 const logoPath = "./assets/logo.png";
 const navigation = [
   ["children", "جرعات الأطفال", "calculator"],
@@ -56,10 +57,6 @@ function sourceLinks(ids) {
     const source = references[id];
     return `<li><a href="${source.url}" target="_blank" rel="noopener noreferrer">${icon("book")}<span>${source.title}</span></a></li>`;
   }).join("")}</ul>`;
-}
-
-function sources(ids, title = "المصادر") {
-  return `<details class="sources"><summary>${title}</summary>${sourceLinks(ids)}</details>`;
 }
 
 function alertBox(level, title, description) {
@@ -330,7 +327,6 @@ function children(med, mode) {
         <h2>${title}</h2>
         <dl>${facts.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join("")}</dl>
         <p class="reference-note">${note}</p>
-        ${sources(rule.references)}
       </section>`;
     return;
   }
@@ -373,18 +369,8 @@ function children(med, mode) {
             <p class="dose-concentration" id="dose-concentration" hidden></p>
           </header>
           <div id="dose-output" aria-live="polite"></div>
-          <details class="dose-details" id="dose-details" hidden>
-            <summary><span>${icon("book")} المصادر والتفاصيل</span></summary>
-            <div id="dose-details-body"></div>
-          </details>
         </div>
       </section>
-      ${rectal && rule.labelReference ? `<details class="panel pediatric-reference">
-        <summary>${rule.labelReference.title}</summary>
-        <dl>${rule.labelReference.facts.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join("")}</dl>
-        <p class="reference-note">${rule.labelReference.note}</p>
-        ${sources(rule.references)}
-      </details>` : ""}
     </div>`;
   bindCalculator(rule, schedules);
 }
@@ -396,8 +382,6 @@ function bindCalculator(rule, schedules) {
   const estimate = document.querySelector("#estimate");
   const resultPanel = document.querySelector("#dose-result");
   const output = document.querySelector("#dose-output");
-  const details = document.querySelector("#dose-details");
-  const detailsBody = document.querySelector("#dose-details-body");
   const resultHeading = document.querySelector("#dose-heading");
   const resultConcentration = document.querySelector("#dose-concentration");
   const strengthTrigger = form.querySelector(".strength-trigger");
@@ -438,16 +422,13 @@ function bindCalculator(rule, schedules) {
     output.innerHTML = "";
   }
 
-  function present(content, extra = "", presentation = {}) {
+  function present(content, presentation = {}) {
     const { usesEstimatedWeight, strength, routeLabel } = presentation;
     resultHeading.textContent = usesEstimatedWeight ? "النتيجة التقديرية" : "النتيجة";
     resultConcentration.hidden = !strength && !routeLabel;
     resultConcentration.innerHTML = routeLabel ? `<span>${routeLabel}</span>${latin("IV")}`
       : strength ? `<span>${strength.label ? "العبوة" : "تركيز العبوة"}</span> ${latin(strengthText(strength))}` : "";
     output.innerHTML = content;
-    detailsBody.innerHTML = extra;
-    details.hidden = !extra;
-    details.open = false;
     resultPanel.hidden = false;
     if (window.matchMedia("(max-width: 730px)").matches) {
       resultPanel.scrollIntoView({
@@ -508,7 +489,7 @@ function bindCalculator(rule, schedules) {
       <dl class="dose-facts">
         <div><dt>التركيبة</dt><dd>${latin(strength.formulation)}</dd></div>
         ${band.dailyLimit ? `<div><dt>الحد اليومي المعتاد</dt><dd>${amount(band.dailyLimit)} أكياس</dd></div>` : ""}
-      </dl>`, `<p class="result-note">${strength.notes}</p>${sourceLinks(strength.references)}`, { strength });
+      </dl>`, { strength });
       return;
     }
 
@@ -524,7 +505,7 @@ function bindCalculator(rule, schedules) {
         const matchesAge = strength.ageHint && age >= strength.ageHint[0] && age <= strength.ageHint[1];
         present(alertBox("warning", matchesAge ? "راجع الجرعة حسب الوزن" : "راجع اختيار التركيز",
           matchesAge ? "التركيز ظاهر في دليل الاختيار، والجرعة للوزن المدخل تحتاج الرجوع للنشرة." : "طابق العمر والوزن وتركيز العبوة مع نشرة المستحضر."),
-          sourceLinks(strength.references), { strength });
+          { strength });
         return;
       }
       selectedRule.maxDoses = band.maxDoses;
@@ -554,7 +535,7 @@ function bindCalculator(rule, schedules) {
       : selectedRule.mgPerKgPerDay ? `${selectedRule.mgPerKgPerDay} mg/kg/day`
         : `${selectedRule.mgPerKg} mg/kg/dose`;
     const interval = selectedRule.intervalHours;
-    const frequency = selectedRule.frequencyLabel ?? `كل <bdi dir="ltr">${interval.join("-")}</bdi> ${interval.length > 1 ? "ساعات" : "ساعة"}`;
+    const frequency = selectedRule.frequencyLabel ?? `<bdi dir="ltr">${interval.join("-")}</bdi> ${interval.length > 1 ? "ساعات" : "ساعة"}`;
     const dailyMg = formatSpan(calculation.doses.map(dose => dose.dailyMg));
     const cap = `${latin(dailyMg + " mg")} ${count > 2 ? `· ${labeledSuppositories ? "حتى " : ""}${amount(count)} جرعات` : ""}`;
     const lastLabel = intravenous ? "الإجمالي اليومي" : selectedRule.singleDose ? "الحد للجرعة الواحدة"
@@ -562,29 +543,30 @@ function bindCalculator(rule, schedules) {
     const lastValue = selectedRule.singleDose ? latin(`${selectedRule.maxMgPerDose} mg`)
       : selectedRule.maxMgPerKgPerDay ? latin(selectedRule.maxMgPerKgPerDay + " mg/kg/day") : cap;
     const doseLabel = selectedRule.doseComponents ? "إجمالي المادتين لكل جرعة"
-      : range ? "نطاق الجرعة الواحدة" : "لكل جرعة";
+      : range ? "نطاق الجرعة الواحدة" : "الجرعة الأساسية";
+    const unitLabel = calculation.unitLabel === "mL" ? "مل" : calculation.unitLabel;
     const components = selectedRule.doseComponents?.map(({ name, fraction }) =>
       latin(`${formatSpan(calculation.doses.map(dose => dose.mg * fraction))} mg ${name}`)).join(" + ");
     present(`${selectedRule.indication ? `<p class="dose-indication">${selectedRule.indication}</p>` : ""}
       ${intravenous && usesEstimatedWeight ? '<p class="dose-verify-weight">أكّد الوزن المقاس قبل الإعطاء الوريدي.</p>' : ""}
       <div class="dose-metrics">
-        <div class="dose-volume${range ? " dose-volume-range" : ""}" dir="ltr"><bdi>${formatSpan(quantities)}</bdi> <span>${calculation.unitLabel}</span></div>
-        ${intravenous ? `<p class="dose-equivalent">${doseLabel}</p>
-          ${components ? `<p class="dose-components">${components}</p>` : ""}`
-          : `<p class="dose-equivalent">${range ? "نطاق الجرعة الواحدة" : "الجرعة الأساسية"} ${latin(formatSpan(calculation.doses.map(dose => dose.mg)) + " mg")}</p>`}
-        <div class="dose-interval">
-          <p>${frequency}</p>
-          ${selectedRule.asNeeded || selectedRule.timingNote ? `<span>${selectedRule.asNeeded ? "عند الحاجة" : selectedRule.timingNote}</span>` : ""}
+        <div class="dose-line">
+          <div class="dose-volume${range ? " dose-volume-range" : ""}"><bdi dir="ltr">${formatSpan(quantities)}</bdi> <span>${unitLabel}</span></div>
+          <span class="dose-slash" aria-hidden="true">/</span>
+          <div class="dose-frequency">${frequency}</div>
         </div>
+        ${selectedRule.asNeeded ? '<p class="dose-equivalent">عند الحاجة</p>' : ""}
+        ${selectedRule.timingNote ? `<p class="dose-equivalent">${selectedRule.timingNote}</p>` : ""}
       </div>
-      <dl class="dose-facts">
-        <div><dt>قاعدة الجرعة</dt><dd>${latin(basis)}</dd></div>
+      <dl class="dose-facts dose-facts-three">
+        <div><dt>${doseLabel}</dt><dd>${components ?? latin(formatSpan(calculation.doses.map(dose => dose.mg)) + " mg")}</dd></div>
         <div><dt>${lastLabel}</dt><dd>${lastValue}</dd>
         ${selectedRule.maxMgPerKgPerDay ? `<dd class="dose-cap">${cap}</dd>` : ""}</div>
-      </dl>`, `${usesEstimatedWeight && !intravenous ? '<p class="result-note">أكّد الوزن المقاس قبل الصرف.</p>' : ""}
-      ${range ? '<p class="result-note">طابق الجرعة المحددة في الوصفة مع النطاق المناسب.</p>' : ""}
-      ${selectedRule.notes ? `<p class="result-note">${selectedRule.notes}</p>` : ""}
-      ${sourceLinks(selectedRule.references.slice(0, 1))}`, { usesEstimatedWeight, strength, routeLabel: intravenous ? selectedRule.routeLabel ?? "وريدي" : "" });
+        <div><dt>قاعدة الجرعة</dt><dd>${latin(basis)}</dd></div>
+      </dl>
+      ${usesEstimatedWeight && !intravenous ? '<p class="dose-verify-weight">أكّد الوزن المقاس قبل الصرف.</p>' : ""}
+      ${range ? '<p class="dose-verify-weight">طابق الجرعة المحددة في الوصفة مع النطاق المناسب.</p>' : ""}`,
+      { usesEstimatedWeight, strength, routeLabel: intravenous ? selectedRule.routeLabel ?? "وريدي" : "" });
   });
 }
 
@@ -600,10 +582,6 @@ function pregnancyCard(med) {
     <div id="pregnancy-output" aria-live="polite">
       ${first ? alertBox(first.level, first.title, first.description) : ""}
     </div>
-    <details class="sources"><summary>التفاصيل</summary>
-      ${record.category ? '<p class="result-note">الفئات الأسترالية بتوصف الأدلة المتاحة لكل دواء.</p>' : ""}
-      ${sourceLinks(record.sources)}
-    </details>
   </section>`;
 }
 
@@ -612,10 +590,6 @@ function lactationCard(med) {
   return `<section class="panel maternal-card" id="lactation-card" aria-labelledby="lactation-title">
     <h2 id="lactation-title">الرضاعة</h2>
     ${alertBox(record.level ?? "info", record.title, record.milk)}
-    <details class="sources"><summary>لو الرضيع خديج أو عنده مشكلة صحية</summary>
-      <p class="result-note">الحالة تحتاج مراجعة فردية قبل اختيار الدواء.</p>
-    </details>
-    ${sources(record.sources)}
   </section>`;
 }
 
@@ -651,24 +625,56 @@ function savedDrugs() {
     : '<section class="panel empty"><p>لسه مفيش أدوية محفوظة.</p><a class="action-link" href="#home">اختار القسم</a></section>'}`;
 }
 
-function referencesPage() {
-  main.innerHTML = `${pageHeading("المصادر", "مصادر توصيات بطاقات الأدوية.", "book")}
+function medicineDetails(med, mode) {
+  const rule = mode === "suppositories" ? med.pediatric?.suppository
+    : mode === "maternal" ? undefined : med.pediatric;
+  const records = rule
+    ? [rule, ...rule.regimens ?? [], ...rule.strengths ?? []]
+    : mode === "maternal" ? [med.pregnancy, med.lactation].filter(Boolean) : [];
+  const ids = [...new Set(records.flatMap(record => record.references ?? record.sources ?? []))];
+  const notes = [...new Set(records.filter(record => record.notes).map(record =>
+    [record.label, record.notes].filter(Boolean).join(" · ")))];
+  const leaflet = rule?.labelReference;
+  const back = rule ? drugRoute(med, "children") + (mode === "suppositories" ? "/suppositories" : "") : drugRoute(med, "maternal");
+  return records.length ? `<section class="panel settings-details">
+    <h2><bdi dir="ltr" lang="en">${med.en}</bdi></h2>
+    ${notes.map(note => `<p class="result-note">${note}</p>`).join("")}
+    ${mode === "maternal" && med.pregnancy?.category ? '<p class="result-note">الفئات الأسترالية بتوصف الأدلة المتاحة لكل دواء.</p>' : ""}
+    ${mode === "maternal" && med.lactation ? '<p class="result-note">لو الرضيع خديج أو عنده مشكلة صحية، الحالة تحتاج مراجعة فردية قبل اختيار الدواء.</p>' : ""}
+    ${leaflet ? `<details class="sources"><summary>${leaflet.title}</summary>
+      <dl>${leaflet.facts.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join("")}</dl>
+      <p class="reference-note">${leaflet.note}</p></details>` : ""}
+    ${ids.length ? sourceLinks(ids) : ""}
+    <a class="action-link" href="${back}">رجوع للدواء</a>
+  </section>` : "";
+}
+
+function settingsPage(med, mode) {
+  main.innerHTML = `${pageHeading("الإعدادات", "المصادر والتفاصيل", "book")}
+    ${med ? medicineDetails(med, mode) : ""}
     <div class="workspace"><section class="panel"><h2>جرعات الأطفال</h2>${sourceLinks(["paed", "sfda", "weight", "rchIbu", "usCoAmoxiclav", "usAugmentinES", "usCefixime", "usCefdinir", "usAzithro", "usCetirizine", "usLoratadine", "cdcStrep", "usCephalexin", "usCefadroxil", "usClarithromycin", "usCefaclor", "usFexofenadine", "usLevocetirizine", "edaSultamicillin", "pfizerSultamicillin", "edaCephradine", "hpraCephradine", "basgFenistil", "ukVoltarol", "ukAlvedonSuppositories", "saAdolSuppositories", "frDoliprane100", "frDoliprane200", "ieNurofenSuppositories", "deNurofenSuppositories", "cpsOndansetron", "usOndansetron", "usUnasynIV", "usCeftriaxone", "ukCefotaxime", "usCeftazidime", "egCefoperazone", "edaDomperidone", "sfdaDomperidone", "cortiplexManufacturer", "ucsfAmoxicillinAOM", "usAmoxicillinSusp", "whoORS", "msfORS", "whoZinc", "whoZincStrength", "emcMovicolChild", "ansmForlax4", "ansmForlax10", "emcVentolin", "nhsSpacer", "nhsAsthma"])}</section>
     <section class="panel"><h2>الحمل والرضاعة</h2>${sourceLinks(["tga", ...new Set(medicines.flatMap(med => [...(med.pregnancy?.sources ?? []), ...(med.lactation?.sources ?? [])]).filter(id => id !== "tga"))])}</section></div>`;
 }
 
 function render() {
   const [requested, id, mode] = location.hash.slice(1).split("/");
-  screen = ["children", "maternal", "saved", "references"].includes(requested) ? requested : "home";
+  screen = requested === "references" ? "settings" : ["children", "maternal", "saved", "settings"].includes(requested) ? requested : "home";
   const legacyRectal = screen === "children" ? legacySuppositories.get(id) : undefined;
   let med = medicines.find(item => item.id === (legacyRectal ?? id));
   if (screen === "children" && !med?.pediatric) med = undefined;
   if (screen === "maternal" && !med?.pregnancy && !med?.lactation) med = undefined;
+  const settingsMode = screen === "maternal" ? "maternal"
+    : legacyRectal || mode === "suppositories" ? "suppositories" : "";
+  if (screen === "settings") settingsLink.setAttribute("aria-current", "page");
+  else {
+    settingsLink.removeAttribute("aria-current");
+    settingsLink.href = med ? `#settings/${med.id}${settingsMode ? "/" + settingsMode : ""}` : "#settings";
+  }
   navState(screen);
   if (screen === "children") children(med, legacyRectal ? "suppositories" : mode);
   else if (screen === "maternal") maternal(med);
   else if (screen === "saved") savedDrugs();
-  else if (screen === "references") referencesPage();
+  else if (screen === "settings") settingsPage(med, mode);
   else home();
   main.dataset.screen = screen;
   if (previousHash && previousHash !== location.hash) {
