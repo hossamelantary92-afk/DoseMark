@@ -543,7 +543,7 @@ function bindCalculator(rule, schedules) {
     const lastValue = selectedRule.singleDose ? latin(`${selectedRule.maxMgPerDose} mg`)
       : selectedRule.maxMgPerKgPerDay ? latin(selectedRule.maxMgPerKgPerDay + " mg/kg/day") : cap;
     const doseLabel = selectedRule.doseComponents ? "إجمالي المادتين لكل جرعة"
-      : range ? "نطاق الجرعة الواحدة" : "الجرعة الأساسية";
+      : range ? "نطاق الجرعة الواحدة" : "الجرعة المحسوبة";
     const unitLabel = calculation.unitLabel === "mL" ? "مل" : calculation.unitLabel;
     const components = selectedRule.doseComponents?.map(({ name, fraction }) =>
       latin(`${formatSpan(calculation.doses.map(dose => dose.mg * fraction))} mg ${name}`)).join(" + ");
@@ -552,8 +552,7 @@ function bindCalculator(rule, schedules) {
       <div class="dose-metrics">
         <div class="dose-line">
           <div class="dose-volume${range ? " dose-volume-range" : ""}"><bdi dir="ltr">${formatSpan(quantities)}</bdi> <span>${unitLabel}</span></div>
-          <span class="dose-slash" aria-hidden="true">/</span>
-          <div class="dose-frequency">${frequency}</div>
+          <div class="dose-frequency"><span class="dose-slash" aria-hidden="true">/</span> ${frequency}</div>
         </div>
         ${selectedRule.asNeeded ? '<p class="dose-equivalent">عند الحاجة</p>' : ""}
         ${selectedRule.timingNote ? `<p class="dose-equivalent">${selectedRule.timingNote}</p>` : ""}

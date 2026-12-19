@@ -267,11 +267,13 @@ select[name="strength"]{direction:ltr;text-align:right;padding-right:.7rem;paddi
 .settings-details .action-link{margin-block-start:.65rem}
 .settings-details dd{margin-inline-start:0}
 .settings-details dl>div{margin-block:.55rem}
-.dose-line{display:flex;justify-content:center;align-items:baseline;gap:clamp(.25rem,1.5vw,.6rem);flex-wrap:wrap}
-.dose-line .dose-volume{white-space:nowrap}
-.dose-frequency{font-size:clamp(.9rem,3.8vw,1.22rem);font-weight:750}
+.dose-line{display:flex;justify-content:center;align-items:baseline;gap:.15rem .28rem;flex-wrap:wrap}
+.dose-line .dose-volume{gap:.28rem;white-space:nowrap}
+.dose-frequency{display:inline-flex;align-items:baseline;gap:.3rem;font-size:clamp(.9rem,3.8vw,1.22rem);font-weight:750;white-space:nowrap}
 .dose-slash{font-size:1.05rem;color:var(--muted)}
 .dose-facts-three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .dose-facts-three>div{padding-inline:.35rem}
 .dose-facts-three>div+div{padding-inline-start:.43rem}
 .dose-facts-three dt,.dose-facts-three dd{overflow-wrap:anywhere}
+.dose-facts-three dd:not(.dose-cap){font-size:clamp(.91rem,2.9vw,1.03rem);line-height:1.4}
+.dose-facts-three+.dose-verify-weight{margin-block:.5rem 0}
