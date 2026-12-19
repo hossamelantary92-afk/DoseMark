@@ -153,6 +153,12 @@ select[name="strength"]{direction:ltr;text-align:right;padding-right:.7rem;paddi
 .dose-verify-weight{margin:0 0 .55rem;padding:.33rem .55rem;border-radius:.55rem;
   color:var(--amber-ink);background:var(--amber);font-size:.8rem}
 .dose-components{margin:.22rem 0 0;font-size:.77rem;color:var(--muted);overflow-wrap:anywhere}
+.pediatric-reference h2{margin:0 0 .65rem}
+.pediatric-reference dl{margin:0;display:grid;gap:.45rem}
+.pediatric-reference dl>div{padding:.53rem .65rem;background:var(--soft);border-radius:.58rem}
+.pediatric-reference dt{font-size:.79rem;color:var(--muted)}
+.pediatric-reference dd{margin:.08rem 0 0;font-weight:600;overflow-wrap:anywhere}
+.pediatric-reference .reference-note{margin:.65rem 0;color:var(--muted);font-size:.87rem}
 .dose-indication{margin:0 0 .55rem;color:var(--muted);font-size:.85rem;line-height:1.5}
 .dose-metrics{padding:.72rem .4rem .62rem;text-align:center;border-radius:.83rem;
   background:#eaf5ef;border:1px solid #dcece3}

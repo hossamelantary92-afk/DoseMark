@@ -88,6 +88,7 @@ function displayDrugName(med, brand, heading) {
     ${brand ? `<small lang="en" dir="ltr">${med.en}</small>` : ""}
     ${med.pediatric?.route === "IV" ? `<small class="drug-route">${med.pediatric.routeLabel ?? "وريدي"} · <bdi>IV</bdi></small>` : ""}
     ${med.pediatric?.route === "oral" ? `<small class="drug-route">معلّق فموي</small>` : ""}
+    ${med.pediatric?.reference ? `<small class="drug-route">بطاقة مرجعية</small>` : ""}
   </div>`;
 }
 
@@ -267,6 +268,17 @@ function bindStrengthPicker(form, onSelect) {
 function children(med) {
   if (!med) return picker("children");
   const rule = med.pediatric;
+  if (rule.reference) {
+    const { title, facts, note } = rule.reference;
+    main.innerHTML = `${medicineHeading(med, "children")}
+      <section class="panel pediatric-reference">
+        <h2>${title}</h2>
+        <dl>${facts.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join("")}</dl>
+        <p class="reference-note">${note}</p>
+        ${sources(rule.references)}
+      </section>`;
+    return;
+  }
   const intravenous = rule.route === "IV";
   const schedules = rule.regimens?.filter(item => item.label) ?? [];
   main.innerHTML = `${medicineHeading(med, "children")}
@@ -516,7 +528,7 @@ function savedDrugs() {
 
 function referencesPage() {
   main.innerHTML = `${pageHeading("المصادر", "مصادر توصيات بطاقات الأدوية.", "book")}
-    <div class="workspace"><section class="panel"><h2>جرعات الأطفال</h2>${sourceLinks(["paed", "sfda", "weight", "rchIbu", "usCoAmoxiclav", "usAugmentinES", "usCefixime", "usCefdinir", "usAzithro", "usCetirizine", "usLoratadine", "cdcStrep", "usCephalexin", "usCefadroxil", "usClarithromycin", "usCefaclor", "usFexofenadine", "usLevocetirizine", "edaSultamicillin", "pfizerSultamicillin", "edaCephradine", "hpraCephradine", "basgFenistil", "ukVoltarol", "cpsOndansetron", "usOndansetron", "usUnasynIV", "usCeftriaxone", "ukCefotaxime", "usCeftazidime", "egCefoperazone"])}</section>
+    <div class="workspace"><section class="panel"><h2>جرعات الأطفال</h2>${sourceLinks(["paed", "sfda", "weight", "rchIbu", "usCoAmoxiclav", "usAugmentinES", "usCefixime", "usCefdinir", "usAzithro", "usCetirizine", "usLoratadine", "cdcStrep", "usCephalexin", "usCefadroxil", "usClarithromycin", "usCefaclor", "usFexofenadine", "usLevocetirizine", "edaSultamicillin", "pfizerSultamicillin", "edaCephradine", "hpraCephradine", "basgFenistil", "ukVoltarol", "cpsOndansetron", "usOndansetron", "usUnasynIV", "usCeftriaxone", "ukCefotaxime", "usCeftazidime", "egCefoperazone", "edaDomperidone", "sfdaDomperidone", "cortiplexManufacturer"])}</section>
     <section class="panel"><h2>الحمل والرضاعة</h2>${sourceLinks(["tgaPara", "tga", "panadol", "brufen", "fdaNsaid", "bumpsIbu", "lactPara", "lactIbu", "spsIbu"])}</section></div>`;
 }
 

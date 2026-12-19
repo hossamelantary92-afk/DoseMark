@@ -40,7 +40,10 @@ const references = {
   usCeftriaxone: { title: "DailyMed (الولايات المتحدة) • Ceftriaxone IV", url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=96f3fc1e-84f4-4e9b-91ac-19a1692f227a" },
   ukCefotaxime: { title: "UK SmPC • Cefotaxime IV", url: "https://www.medicines.org.uk/emc/product/101951/smpc" },
   usCeftazidime: { title: "DailyMed (الولايات المتحدة) • Tazicef IV", url: "https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=40d48c5d-650e-461b-a67b-7e65772d1b92" },
-  egCefoperazone: { title: "Pfizer (مصر) • Cefobid IV", url: "https://labeling.pfizer.com/ShowLabeling.aspx?id=16667" }
+  egCefoperazone: { title: "Pfizer (مصر) • Cefobid IV", url: "https://labeling.pfizer.com/ShowLabeling.aspx?id=16667" },
+  edaDomperidone: { title: "الهيئة المصرية للدواء • Domperidone", url: "https://edaegypt.gov.eg/media/fb2lvndl/egyptian-national-drug-formulary_git-medicati.pdf#page=36" },
+  sfdaDomperidone: { title: "الهيئة السعودية للغذاء والدواء • Motilium", url: "https://www.sfda.gov.sa/sites/default/files/2025-04/Motilium%20DHPC.pdf" },
+  cortiplexManufacturer: { title: "Global Napi • Cortiplex B6 Paediatric", url: "https://www.cphi-online.com/product/cortiplex-b6-paediatric/" }
 };
 
 const medicines = [
@@ -626,6 +629,45 @@ const medicines = [
       intervalHours: [12],
       notes: "هذا النطاق لدعم مراجعة التسريب الوريدي حسب شدة العدوى والوصفة. للحقن الوريدي المباشر حدود جرعة مختلفة، وللقصور الكبدي والكلوي اعتبارات خاصة.",
       references: ["egCefoperazone"]
+    }
+  },
+  {
+    id: "domperidone",
+    ar: "دومبيريدون",
+    en: "Domperidone",
+    aliases: ["دومبيريدون معلق"],
+    brands: [
+      { name: "Motilium", aliases: ["موتيليوم", "موتيليم"] },
+      { name: "Motinorm", aliases: ["موتينورم"] }
+    ],
+    pediatric: {
+      reference: {
+        title: "قيود الاستخدام",
+        facts: [
+          ["الاستعمال في النشرة", "لتخفيف أعراض الغثيان والقيء."],
+          ["العمر والوزن", "من 12 سنة مع وزن مقاس 35 كجم أو أكتر، حسب المرجعين المصري والسعودي."]
+        ],
+        note: "راجع موانع الاستعمال عند إطالة QT واضطرابات النظم، والتداخلات اللي تطيل QT أو تثبط CYP3A4 بقوة."
+      },
+      references: ["edaDomperidone", "sfdaDomperidone"]
+    }
+  },
+  {
+    id: "cortiplex-b6",
+    ar: "كورتيبلكس ب6",
+    en: "Cortiplex B6 Paediatric",
+    aliases: ["Cortiplex B6 Pediatric", "Cortiplex B6", "كورتيبليكس", "كورتيبلكس"],
+    brands: [{ name: "Cortiplex B6", aliases: [] }],
+    pediatric: {
+      reference: {
+        title: "تركيبة الأطفال",
+        facts: [
+          ["الشكل الدوائي", "أمبول للحقن العضلي (IM)."],
+          ["المكونات", '<bdi dir="ltr">Corticoadrenal extract 50 CDU</bdi> و<bdi dir="ltr">Pyridoxine HCl 20 mg</bdi>.']
+        ],
+        note: "لحساب الجرعة يلزم الرجوع لنشرة المنتج المعتمدة اللي تحدد الجرعة حسب عمر الطفل والاستعمال."
+      },
+      references: ["cortiplexManufacturer"]
     }
   }
 ];
