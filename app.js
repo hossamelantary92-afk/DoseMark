@@ -243,10 +243,9 @@ function strengthPicker(strengths, label = "التركيز على العبوة",
         aria-expanded="false" aria-controls="strength-menu" aria-labelledby="strength-label strength-selected">
       <span id="strength-selected">${prompt}</span>
     </button>
-    <dialog class="strength-menu" id="strength-menu" aria-labelledby="strength-menu-title">
-      <div class="strength-menu-header">
-        <strong id="strength-menu-title">${prompt}</strong>
-        <button type="button" class="strength-dismiss" aria-label="إغلاق">×</button>
+    <dialog class="strength-menu" id="strength-menu" aria-label="${label}">
+      <div class="strength-menu-actions">
+        <button type="button" class="strength-dismiss" aria-label="إغلاق القائمة">×</button>
       </div>
       <div class="strength-options">${strengths.map((item, i) => `
         <button type="button" data-strength="${i}" aria-pressed="false" dir="ltr"${i === 0 ? " autofocus" : ""}>${strengthText(item)}</button>`).join("")}
