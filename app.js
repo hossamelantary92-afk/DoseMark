@@ -502,14 +502,14 @@ function pregnancyCard(med) {
   const scope = record.categoryProduct ? `<bdi lang="en" dir="ltr">${record.categoryProduct}</bdi> الفموي` : record.routeLabel;
   return `<section class="panel maternal-card" id="pregnancy-card" aria-labelledby="pregnancy-title">
     <h2 id="pregnancy-title">الحمل</h2>
-    <div class="category"><span>التصنيف الأسترالي <bdi dir="ltr">(TGA)</bdi></span><strong>${record.category}</strong></div>
+    <div class="category"><span>التصنيف الأسترالي <bdi dir="ltr">(TGA)</bdi></span><strong>${record.category ?? record.categoryStatus}</strong></div>
     <p class="result-note">${scope}</p>
     ${record.requiresWeek ? '<label>أسبوع الحمل<input id="pregnancy-week" inputmode="numeric" placeholder="مثال 22" autocomplete="off"></label>' : ""}
     <div id="pregnancy-output" aria-live="polite">
       ${first ? alertBox(first.level, first.title, first.description) : ""}
     </div>
     <details class="sources"><summary>التفاصيل</summary>
-      <p class="result-note">الفئات الأسترالية بتوصف الأدلة المتاحة لكل دواء.</p>
+      ${record.category ? '<p class="result-note">الفئات الأسترالية بتوصف الأدلة المتاحة لكل دواء.</p>' : ""}
       ${sourceLinks(record.sources)}
     </details>
   </section>`;

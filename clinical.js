@@ -1,6 +1,53 @@
 "use strict";
 
 const references = {
+  auVoltarenGel: { title: "النشرة الأسترالية • Voltaren Emulgel", url: "https://www.safetyandquality.gov.au/medicine-finder/voltaren-emulgel" },
+  auDermAid: { title: "النشرة الأسترالية • DermAid 1%", url: "https://www.safetyandquality.gov.au/medicine-finder/dermaid-cream" },
+  auOtrivin: { title: "النشرة الأسترالية • Otrivin Adult", url: "https://www.safetyandquality.gov.au/medicine-finder/otrivin" },
+  sfdaAcretin: { title: "SFDA • تركيبة Acretin", url: "https://www.sfda.gov.sa/en/details_data?id=2304269519&nid=17582&page=0" },
+  emaRetinoids: { title: "EMA • الريتينويدات والحمل", url: "https://www.ema.europa.eu/en/news/updated-measures-pregnancy-prevention-during-retinoid-use" },
+  aadAcne: { title: "AAD • علاج حب الشباب أثناء الحمل", url: "https://www.aad.org/public/diseases/acne/derm-treat/pregnancy" },
+  cdcCandida: { title: "CDC • فطريات المهبل في الحمل", url: "https://www.cdc.gov/std/treatment-guidelines/candidiasis.htm" },
+  mhraOndansetron: { title: "MHRA • Ondansetron في أول 12 أسبوع", url: "https://www.gov.uk/drug-safety-update/ondansetron-small-increased-risk-of-oral-clefts-following-use-in-the-first-12-weeks-of-pregnancy" },
+  tgaExempt: { title: "TGA • المنتجات المُعفاة من التصنيف", url: "https://www.tga.gov.au/resources/health-professional-information-and-resources/australian-categorisation-system-prescribing-medicines-pregnancy/prescribing-medicines-pregnancy-database/therapeutic-goods-exempted-pregnancy-categorisation" },
+  spsCodeine: { title: "NHS SPS • Codeine أثناء الرضاعة", url: "https://www.sps.nhs.uk/articles/using-codeine-dihydrocodeine-or-tramadol-during-breastfeeding/" },
+  spsMetronidazole: { title: "NHS SPS • Metronidazole أثناء الرضاعة", url: "https://www.sps.nhs.uk/articles/using-metronidazole-during-breastfeeding/" },
+  spsCorticosteroids: { title: "NHS SPS • الكورتيزون الموضعي والمستنشق وقت الرضاعة", url: "https://www.sps.nhs.uk/articles/using-inhaled-or-topical-corticosteroids-during-breastfeeding/" },
+  spsRhinitis: { title: "NHS SPS • حساسية الأنف أثناء الحمل", url: "https://www.sps.nhs.uk/articles/hayfever-or-allergic-rhinitis-treatment-during-pregnancy/" },
+  uktisTopicalSteroids: { title: "UKTIS • الكورتيزون الموضعي أثناء الحمل", url: "https://uktis.org/monographs/use-of-topical-corticosteroids-in-pregnancy/" },
+  uktisChlorphenamine: { title: "UKTIS • Chlorpheniramine والحمل", url: "https://uktis.org/monographs/use-of-chlorphenamine-in-pregnancy/" },
+  drugsChlorpheniramine: { title: "Drugs.com • تصنيف Chlorpheniramine الأسترالي", url: "https://www.drugs.com/pregnancy/chlorpheniramine.html" },
+  nhsLactulose: { title: "NHS • Lactulose والحمل", url: "https://www.nhs.uk/medicines/lactulose/" },
+  bumpsCodeine: { title: "BUMPS • Codeine والحمل", url: "https://www.medicinesinpregnancy.org/leaflets-a-z/codeine/" },
+  bumpsCephalosporins: { title: "BUMPS • Cephalosporins والحمل", url: "https://www.medicinesinpregnancy.org/leaflets-a-z/cephalosporins/" },
+  bumpsAzithromycin: { title: "BUMPS • Azithromycin والحمل", url: "https://www.medicinesinpregnancy.org/leaflets-a-z/azithromycin/" },
+  bumpsNitrofurantoin: { title: "BUMPS • Nitrofurantoin والحمل", url: "https://www.medicinesinpregnancy.org/leaflets-a-z/nitrofurantoin/" },
+  bumpsDoxycycline: { title: "BUMPS • Doxycycline والحمل", url: "https://www.medicinesinpregnancy.org/leaflets-a-z/doxycycline/" },
+  bumpsMetronidazole: { title: "BUMPS • Metronidazole والحمل", url: "https://www.medicinesinpregnancy.org/leaflets-a-z/metronidazole/" },
+  mtbPhenylephrine: { title: "MotherToBaby • Phenylephrine والحمل", url: "https://mothertobaby.org/fact-sheets/phenylephrine/" },
+  mtbPseudoephedrine: { title: "MotherToBaby • Pseudoephedrine والحمل", url: "https://mothertobaby.org/fact-sheets/pseudoephedrine/" },
+  mtbDextromethorphan: { title: "MotherToBaby • Dextromethorphan والحمل", url: "https://mothertobaby.org/fact-sheets/dextromethorphan/" },
+  lactNaproxen: { title: "LactMed • Naproxen والرضاعة", url: "https://www.ncbi.nlm.nih.gov/books/NBK501044/" },
+  lactDiclofenac: { title: "LactMed • Diclofenac والرضاعة", url: "https://www.ncbi.nlm.nih.gov/books/NBK501800/" },
+  lactCephalexin: { title: "LactMed • Cephalexin والرضاعة", url: "https://www.ncbi.nlm.nih.gov/books/NBK501487/" },
+  lactAzithromycin: { title: "LactMed • Azithromycin والرضاعة", url: "https://www.ncbi.nlm.nih.gov/books/NBK501200/" },
+  lactNitrofurantoin: { title: "LactMed • Nitrofurantoin والرضاعة", url: "https://www.ncbi.nlm.nih.gov/books/NBK501053/" },
+  lactDoxycycline: { title: "LactMed • Doxycycline والرضاعة", url: "https://www.ncbi.nlm.nih.gov/books/NBK500561/" },
+  lactOndansetron: { title: "LactMed • Ondansetron والرضاعة", url: "https://www.ncbi.nlm.nih.gov/books/NBK500798/" },
+  lactLactulose: { title: "LactMed • Lactulose والرضاعة", url: "https://www.ncbi.nlm.nih.gov/books/NBK618289/" },
+  lactTretinoin: { title: "LactMed • Tretinoin والرضاعة", url: "https://www.ncbi.nlm.nih.gov/books/NBK501419/" },
+  lactAdapalene: { title: "LactMed • Adapalene والرضاعة", url: "https://www.ncbi.nlm.nih.gov/books/NBK501423/" },
+  lactIsotretinoin: { title: "LactMed • Isotretinoin والرضاعة", url: "https://www.ncbi.nlm.nih.gov/books/NBK501634/" },
+  lactAzelaic: { title: "LactMed • Azelaic Acid والرضاعة", url: "https://www.ncbi.nlm.nih.gov/books/NBK501422/" },
+  lactHydrocortisoneTopical: { title: "LactMed • Hydrocortisone الموضعي والرضاعة", url: "https://www.ncbi.nlm.nih.gov/books/NBK501276/" },
+  lactClotrimazole: { title: "LactMed • Clotrimazole والرضاعة", url: "https://www.ncbi.nlm.nih.gov/books/NBK501211/" },
+  lactFluconazole: { title: "LactMed • Fluconazole والرضاعة", url: "https://www.ncbi.nlm.nih.gov/books/NBK501223/" },
+  lactPhenylephrine: { title: "LactMed • Phenylephrine والرضاعة", url: "https://www.ncbi.nlm.nih.gov/books/NBK501438/" },
+  lactPseudoephedrine: { title: "LactMed • Pseudoephedrine والرضاعة", url: "https://www.ncbi.nlm.nih.gov/books/NBK501085/" },
+  lactXylometazoline: { title: "LactMed • Xylometazoline والرضاعة", url: "https://www.ncbi.nlm.nih.gov/books/NBK621054/" },
+  lactDextromethorphan: { title: "LactMed • Dextromethorphan والرضاعة", url: "https://www.ncbi.nlm.nih.gov/books/NBK501456/" },
+  lactFexofenadine: { title: "LactMed • Fexofenadine والرضاعة", url: "https://www.ncbi.nlm.nih.gov/books/NBK500677/" },
+  lactChlorpheniramine: { title: "LactMed • Chlorpheniramine والرضاعة", url: "https://www.ncbi.nlm.nih.gov/books/NBK501530/" },
   tgaMaternity: { title: "TGA • قاعدة أدوية الحمل الأسترالية", url: "https://www.tga.gov.au/medicines-pregnancy-current-database-web" },
   auAugmentinDuo: { title: "النشرة الأسترالية لـAugmentin Duo وDuo Forte", url: "https://www.safetyandquality.gov.au/medicine-finder/augmentin-duo-augmentin-duo-forte-tablets" },
   uktisAmoxicillin: { title: "UKTIS • Amoxicillin وCo-amoxiclav في الحمل", url: "https://uktis.org/monographs/use-of-amoxicillin-and-co-amoxiclav-in-pregnancy/" },
@@ -279,6 +326,23 @@ const medicines = [
     en: "Azithromycin",
     aliases: ["أزيثروميسين"],
     brands: [{ name: "Zithromax", aliases: ["زيثروماكس", "زيسروماكس"] }],
+    pregnancy: {
+      category: "B1",
+      routeLabel: "فموي",
+      sources: ["tgaMaternity","bumpsAzithromycin"],
+      review() {
+        return {
+          level: "info",
+          title: "يُستخدم حسب نوع العدوى",
+          description: "ممكن يتوصف لو مناسب للعدوى حسب البروتوكول المحلي."
+        };
+      }
+    },
+    lactation: {
+      title: "مناسب عادةً وقت الرضاعة",
+      milk: "الكمية اللي بتوصل للبن قليلة. راقبي الإسهال، القيء أو فطريات الفم عند الرضيع.",
+      sources: ["lactAzithromycin"]
+    },
     pediatric: {
       indication: "التهاب الأذن الوسطى الحاد أو الجيوب الأنفية البكتيري · نظام 3 أيام",
       strengths: [{ mg: 100, ml: 5 }, { mg: 200, ml: 5 }],
@@ -374,6 +438,23 @@ const medicines = [
     en: "Cephalexin",
     aliases: ["Cefalexin", "سيفاليكسين"],
     brands: [{ name: "Keflex", aliases: ["كيفلكس", "كيفليكس"] }],
+    pregnancy: {
+      category: "A",
+      routeLabel: "فموي",
+      sources: ["tgaMaternity","bumpsCephalosporins"],
+      review() {
+        return {
+          level: "info",
+          title: "ممكن استخدامه لو العدوى تستدعيه",
+          description: "بيانات الحمل مطمئنة إجمالًا. اختيار المضاد يعتمد على العدوى والحساسية والمزرعة لو متاحة."
+        };
+      }
+    },
+    lactation: {
+      title: "مناسب عادةً وقت الرضاعة",
+      milk: "بينتقل للبن بكميات قليلة. راقبي الإسهال، الطفح أو فطريات الفم.",
+      sources: ["lactCephalexin"]
+    },
     pediatric: {
       indication: "التهاب الحلق العقدي المؤكّد · حساسية Penicillin غير الفورية",
       strengths: [{ mg: 125, ml: 5 }, { mg: 250, ml: 5 }],
@@ -462,6 +543,23 @@ const medicines = [
       { name: "Allegra", aliases: ["أليجرا", "اليجرا"] },
       { name: "Telfast", aliases: ["تلفاست", "تيلفاست"] }
     ],
+    pregnancy: {
+      category: "B2",
+      routeLabel: "فموي",
+      sources: ["tgaMaternity","spsRhinitis"],
+      review() {
+        return {
+          level: "info",
+          title: "يُستخدم لو الخيارات المفضّلة مش مناسبة",
+          description: "NHS SPS بيفضّل Loratadine أو Cetirizine للحساسية في الحمل لتوفّر بيانات أكتر."
+        };
+      }
+    },
+    lactation: {
+      title: "ممكن عند الحاجة وقت الرضاعة",
+      milk: "الكمية المتوقعة في اللبن قليلة. يفضّل Cetirizine أو Loratadine. راقبي نعاس أو قلة رضاعة.",
+      sources: ["lactFexofenadine","spsAntihistamines"]
+    },
     pediatric: {
       indication: "أعراض حساسية الأنف · المعلّق الفموي",
       strengths: [{ mg: 30, ml: 5 }],
@@ -571,6 +669,18 @@ const medicines = [
     en: "Diclofenac",
     aliases: ["Diclofenac Sodium", "ديكلوفيناك صوديوم"],
     brands: [{ name: "Voltarol", aliases: ["فولتارول"] }],
+    pregnancy: {
+      category: "C",
+      routeLabel: "جهازي، أقراص أو لبوس",
+      sources: ["tgaMaternity","fdaNsaid"],
+      requiresWeek: true,
+      review: reviewSystemicNsaid
+    },
+    lactation: {
+      title: "مناسب عادةً وقت الرضاعة",
+      milk: "بيوصل للبن بكمية قليلة. راجعي الشكل والمدة حسب الوصفة.",
+      sources: ["lactDiclofenac","spsIbu"]
+    },
     pediatric: {
       indication: "ألم حاد بعد الجراحة · لبوس Voltarol",
       strengths: [{ mg: 12.5 }, { mg: 25 }],
@@ -594,6 +704,23 @@ const medicines = [
     en: "Ondansetron",
     aliases: ["اوندانسيترون", "أوندانسترون"],
     brands: [{ name: "Zofran", aliases: ["زوفران"] }],
+    pregnancy: {
+      category: "B1",
+      routeLabel: "فموي",
+      sources: ["tgaMaternity","mhraOndansetron"],
+      review() {
+        return {
+          level: "warning",
+          title: "مراجعة خاصة في أول 12 أسبوع",
+          description: "الطبيب يوازن الفائدة مع زيادة صغيرة محتملة في خطر شق الشفة أو الحنك عند الاستخدام في أول 12 أسبوع."
+        };
+      }
+    },
+    lactation: {
+      title: "ممكن عند الحاجة أثناء الرضاعة",
+      milk: "البيانات المتاحة مطمئنة، والكمية المتوقعة في اللبن قليلة.",
+      sources: ["lactOndansetron"]
+    },
     pediatric: {
       indication: "قيء النزلة المعوية الحادة بالطوارئ · جفاف بسيط/متوسط أو تعذّر الإماهة الفموية",
       strengths: [{ mg: 4, ml: 5 }],
@@ -1021,8 +1148,511 @@ const medicines = [
       milk: "LactMed بيفرّق بين الاستخدام القليل على فترات وبين الاستخدام المستمر. مع التكرار ممكن الرضيع ينعس أو إدرار اللبن يقل، خصوصًا في بداية الرضاعة.",
       sources: ["lactDoxylamine"]
     }
+  },
+  {
+    id: "naproxen",
+    ar: "نابروكسين",
+    en: "Naproxen",
+    aliases: [],
+    brands: [{ name: "Naprosyn", aliases: [] }, { name: "Aleve", aliases: [] }],
+    pregnancy: {
+      category: "C",
+      routeLabel: "فموي",
+      sources: ["tgaMaternity","fdaNsaid"],
+      requiresWeek: true,
+      review: reviewSystemicNsaid
+    },
+    lactation: {
+      level: "warning",
+      title: "يفضّل بديل لو متاح",
+      milk: "مفعوله طويل. يُفضّل Ibuprofen أو Diclofenac عند الحاجة، خصوصًا مع حديثي الولادة أو الخدّج.",
+      sources: ["lactNaproxen","spsIbu"]
+    }
+  },
+  {
+    id: "diclofenac-gel",
+    ar: "ديكلوفيناك جل",
+    en: "Diclofenac Gel",
+    aliases: ["Voltaren Gel"],
+    brands: [{ name: "Voltaren Emulgel", aliases: ["فولتارين جل","فولتارين ايمولجيل","ديكلوفيناك موضعي"] }],
+    pregnancy: {
+      category: "C",
+      routeLabel: "جل موضعي · Voltaren Emulgel",
+      sources: ["auVoltarenGel"],
+      review() {
+        return {
+          level: "warning",
+          title: "يُمنع في الثلث الأخير",
+          description: "النشرة الأسترالية بتوصي بتجنّبه في أول تلتين إلا لو الطبيب رجّح الفائدة."
+        };
+      }
+    },
+    lactation: {
+      title: "ممكن موضعيًا عند الحاجة",
+      milk: "تجنّبي الثدي ومناطق ملامسة الرضيع، واغسلي إيدك بعد الاستعمال.",
+      sources: ["lactDiclofenac","spsIbu"]
+    }
+  },
+  {
+    id: "codeine",
+    ar: "كودايين",
+    en: "Codeine",
+    aliases: [],
+    brands: [],
+    pregnancy: {
+      category: "A",
+      routeLabel: "فموي، كمُسكّن",
+      sources: ["tgaMaternity","bumpsCodeine"],
+      review() {
+        return {
+          level: "warning",
+          title: "بوصفة فقط",
+          description: "الاستخدام المطوّل أو الجرعات العالية قرب الولادة ممكن يسبب انسحاب أو تثبيط التنفس عند المولود. راجعي مكوّنات المسكنات المركّبة."
+        };
+      }
+    },
+    lactation: {
+      level: "warning",
+      title: "يُتجنّب أثناء الرضاعة",
+      milk: "تحوّله لمورفين بيختلف بين الناس. ممكن يسبب نعاس شديد أو صعوبة تنفس عند الرضيع.",
+      sources: ["spsCodeine"]
+    }
+  },
+  {
+    id: "nitrofurantoin",
+    ar: "نيتروفورانتوين",
+    en: "Nitrofurantoin",
+    aliases: ["ماكروبيد"],
+    brands: [{ name: "Macrobid", aliases: [] }],
+    pregnancy: {
+      category: "A",
+      routeLabel: "فموي، لكورس قصير",
+      sources: ["tgaMaternity","bumpsNitrofurantoin"],
+      review() {
+        return {
+          level: "warning",
+          title: "مراجعة خاصة قرب الولادة",
+          description: "قد يُوصف لعدوى المسالك البولية السفلية. يُتجنّب قرب الولادة بسبب احتمال تكسّر كرات الدم عند المولود."
+        };
+      }
+    },
+    lactation: {
+      level: "warning",
+      title: "راجعي عمر الرضيع وG6PD",
+      milk: "يفضّل بديل لو الرضيع أقل من 8 أيام أو عنده نقص G6PD في أي عمر.",
+      sources: ["lactNitrofurantoin"]
+    }
+  },
+  {
+    id: "doxycycline",
+    ar: "دوكسيسيكلين",
+    en: "Doxycycline",
+    aliases: ["فيبراميسين"],
+    brands: [{ name: "Vibramycin", aliases: [] }],
+    pregnancy: {
+      category: "D",
+      routeLabel: "فموي",
+      sources: ["tgaMaternity","bumpsDoxycycline"],
+      review() {
+        return {
+          level: "warning",
+          title: "يُتجنّب عادةً أثناء الحمل",
+          description: "قد يؤثّر على أسنان الجنين مع الاستخدام في الحمل المتقدم. الطبيب يوازن الفائدة والمخاطر في العدوى اللي تحتاجه."
+        };
+      }
+    },
+    lactation: {
+      title: "الكورس القصير ممكن عند الحاجة",
+      milk: "الاستخدام المطوّل أو المتكرر يحتاج مراجعة. راقبي الإسهال أو الطفح عند الرضيع.",
+      sources: ["lactDoxycycline"]
+    }
+  },
+  {
+    id: "metronidazole",
+    ar: "ميترونيدازول",
+    en: "Metronidazole",
+    aliases: ["فلاجيل","مترونيدازول"],
+    brands: [{ name: "Flagyl", aliases: [] }],
+    pregnancy: {
+      category: "B2",
+      routeLabel: "فموي",
+      sources: ["tgaMaternity","bumpsMetronidazole"],
+      review() {
+        return {
+          level: "info",
+          title: "ممكن استخدامه لو العدوى تستدعيه",
+          description: "الدراسات المتاحة ما أظهرتش زيادة في التشوهات. الشكل والجرعة حسب وصفة كل حالة."
+        };
+      }
+    },
+    lactation: {
+      title: "الكورس القصير ممكن مع المتابعة",
+      milk: "راقبي الإسهال، ضعف الرضاعة أو فطريات الفم.",
+      sources: ["spsMetronidazole"]
+    }
+  },
+  {
+    id: "lactulose",
+    ar: "لاكتولوز",
+    en: "Lactulose",
+    aliases: ["دوفالاك"],
+    brands: [{ name: "Duphalac", aliases: [] }],
+    pregnancy: {
+      categoryStatus: "معفى",
+      routeLabel: "فموي",
+      sources: ["tgaExempt","nhsLactulose"],
+      review() {
+        return {
+          level: "info",
+          title: "خيار للإمساك أثناء الحمل",
+          description: "امتصاصه قليل جدًا. Lactulose من الأدوية المُعفاة من التصنيف الحرفي الأسترالي."
+        };
+      }
+    },
+    lactation: {
+      title: "مناسب عادةً وقت الرضاعة",
+      milk: "امتصاصه من الأمعاء قليل. LactMed ما بيطلبش احتياطات خاصة.",
+      sources: ["lactLactulose"]
+    }
+  },
+  {
+    id: "tretinoin-topical",
+    ar: "تريتينوين موضعي",
+    en: "Tretinoin (Topical)",
+    aliases: ["Acretin 0.025","Acretin 0.05"],
+    brands: [{ name: "Acretin", aliases: ["أكرتين","اكرتين","أكريتين","اكريتين"] }, { name: "Retin-A", aliases: [] }],
+    pregnancy: {
+      category: "D",
+      routeLabel: "كريم موضعي",
+      sources: ["tgaMaternity","emaRetinoids","sfdaAcretin"],
+      review() {
+        return {
+          level: "warning",
+          title: "يُمنع أثناء الحمل والتخطيط له",
+          description: "Acretin ريتينويد موضعي من مشتقات فيتامين A. لو حصل تعرّض قبل معرفة الحمل، أوقفيه وراجعي الطبيب."
+        };
+      }
+    },
+    lactation: {
+      title: "مخاطر قليلة مع الاستخدام الموضعي حسب LactMed",
+      milk: "امتصاصه من الجلد ضعيف. تجنّبي الحلمة والهالة ومناطق ملامسة الرضيع.",
+      sources: ["lactTretinoin"]
+    }
+  },
+  {
+    id: "adapalene",
+    ar: "أدابالين",
+    en: "Adapalene",
+    aliases: ["ديفرين","دفرين"],
+    brands: [{ name: "Differin", aliases: [] }],
+    pregnancy: {
+      category: "D",
+      routeLabel: "جل أو كريم موضعي",
+      sources: ["tgaMaternity","emaRetinoids"],
+      review() {
+        return {
+          level: "warning",
+          title: "يُمنع أثناء الحمل والتخطيط له",
+          description: "من الريتينويدات الموضعية لعلاج الحبوب. أوقفيه وراجعي الطبيب لو حصل تعرّض أثناء الحمل."
+        };
+      }
+    },
+    lactation: {
+      title: "مخاطر قليلة مع الاستخدام الموضعي حسب LactMed",
+      milk: "استخدميه على أصغر مساحة لازمة، بعيدًا عن الحلمة والهالة ومناطق ملامسة الرضيع.",
+      sources: ["lactAdapalene"]
+    }
+  },
+  {
+    id: "isotretinoin",
+    ar: "أيزوتريتينوين فموي",
+    en: "Isotretinoin (Oral)",
+    aliases: ["روأكتان","روأكيوتان","روكتان","ايزوتريتينوين"],
+    brands: [{ name: "Roaccutane", aliases: [] }, { name: "Accutane", aliases: [] }],
+    pregnancy: {
+      category: "X",
+      routeLabel: "كبسولات فموية",
+      sources: ["tgaMaternity","emaRetinoids"],
+      review() {
+        return {
+          level: "warning",
+          title: "ممنوع أثناء الحمل",
+          description: "خطر تشوهات شديد. يلزم منع الحمل قبل العلاج وأثناءه ولمدة شهر بعده حسب برنامج منع الحمل. لو حصل حمل أوقفيه واتصلي بالطبيب فورًا."
+        };
+      }
+    },
+    lactation: {
+      level: "warning",
+      title: "يُتجنّب أثناء الرضاعة",
+      milk: "بيانات الرضاعة غير كافية. راجعي بديل موضعي مناسب.",
+      sources: ["lactIsotretinoin"]
+    }
+  },
+  {
+    id: "azelaic-acid",
+    ar: "أزيليك أسيد",
+    en: "Azelaic Acid",
+    aliases: ["سكينورين","ازاليك اسيد"],
+    brands: [{ name: "Skinoren", aliases: [] }],
+    pregnancy: {
+      category: "B1",
+      routeLabel: "كريم أو جل موضعي",
+      sources: ["tgaMaternity","aadAcne"],
+      review() {
+        return {
+          level: "info",
+          title: "خيار موضعي لحب الشباب",
+          description: "الامتصاص من الجلد قليل. ممكن يبقى بديل مناسب للريتينويدات في الحمل."
+        };
+      }
+    },
+    lactation: {
+      title: "مخاطر قليلة أثناء الرضاعة",
+      milk: "تجنّبي الثدي ومناطق الجلد اللي هيلمسها الرضيع.",
+      sources: ["lactAzelaic"]
+    }
+  },
+  {
+    id: "hydrocortisone-topical",
+    ar: "هيدروكورتيزون",
+    en: "Hydrocortisone 1% (Topical)",
+    aliases: ["هيدروكورتيزون موضعي","ديرم ايد"],
+    brands: [{ name: "DermAid", aliases: [] }],
+    pregnancy: {
+      category: "A",
+      routeLabel: "كريم موضعي · DermAid 1%",
+      sources: ["auDermAid","uktisTopicalSteroids"],
+      review() {
+        return {
+          level: "info",
+          title: "ممكن في الالتهاب الجلدي المناسب",
+          description: "طبقة رفيعة على مساحة محدودة لأقصر مدة لازمة. راجعي لو المشكلة واسعة أو مستمرة."
+        };
+      }
+    },
+    lactation: {
+      title: "مناسب عادةً مع الاستخدام الموضعي",
+      milk: "لو اتوصف للثدي، حطي الكريم بعد الرضعة ونضّفي الجلد قبل الرضعة اللي بعدها.",
+      sources: ["lactHydrocortisoneTopical","spsCorticosteroids"]
+    }
+  },
+  {
+    id: "clotrimazole",
+    ar: "كلوتريمازول",
+    en: "Clotrimazole",
+    aliases: ["كانستين","كانستن"],
+    brands: [{ name: "Canesten", aliases: [] }],
+    pregnancy: {
+      category: "A",
+      routeLabel: "موضعي للجلد أو مهبلي",
+      sources: ["tgaMaternity","cdcCandida"],
+      review() {
+        return {
+          level: "info",
+          title: "خيار موضعي للفطريات",
+          description: "لفطريات المهبل أثناء الحمل، CDC بيوصي بأزول موضعي لمدة 7 أيام بعد تأكيد الحالة."
+        };
+      }
+    },
+    lactation: {
+      title: "مناسب عادةً وقت الرضاعة",
+      milk: "الامتصاص قليل. لو اتوصف للثدي، شيلي الكريم الزايد قبل الرضعة.",
+      sources: ["lactClotrimazole"]
+    }
+  },
+  {
+    id: "fluconazole",
+    ar: "فلوكونازول",
+    en: "Fluconazole",
+    aliases: ["ديفلوكان"],
+    brands: [{ name: "Diflucan", aliases: [] }],
+    pregnancy: {
+      category: "D",
+      routeLabel: "فموي",
+      sources: ["tgaMaternity","cdcCandida"],
+      review() {
+        return {
+          level: "warning",
+          title: "يُتجنّب لفطريات المهبل أثناء الحمل",
+          description: "لفطريات المهبل في الحمل، العلاج المفضّل أزول موضعي. العدوى الشديدة تحتاج قرار اختصاصي."
+        };
+      }
+    },
+    lactation: {
+      title: "مقبول عادة لو الأم محتاجة علاج",
+      milk: "اللي بيوصل للبن أقل من جرعات الرضّع العلاجية. الرضيع لو محتاج علاج، يتقيّم ويتعالج بشكل مستقل.",
+      sources: ["lactFluconazole"]
+    }
+  },
+  {
+    id: "phenylephrine-oral",
+    ar: "فينيل إفرين",
+    en: "Phenylephrine (Oral)",
+    aliases: ["فينيل افرين","فينايـل إيفرين","فينايل ايفرين","فينيليفرين","Phenylephrine HCl"],
+    brands: [],
+    pregnancy: {
+      category: "B2",
+      routeLabel: "فموي، لأدوية البرد",
+      sources: ["tgaMaternity","spsRhinitis","mtbPhenylephrine"],
+      review() {
+        return {
+          level: "warning",
+          title: "يُتجنّب لعلاج انسداد الأنف في الحمل",
+          description: "راجعي مكونات أدوية البرد المركبة. المحلول الملحي خيار أولي للانسداد البسيط."
+        };
+      }
+    },
+    lactation: {
+      level: "warning",
+      title: "يفضّل بديل أثناء الرضاعة",
+      milk: "ممكن يقلّل إدرار اللبن. بيانات البشر محدودة، وده مهم خصوصًا في بداية الرضاعة.",
+      sources: ["lactPhenylephrine"]
+    }
+  },
+  {
+    id: "pseudoephedrine",
+    ar: "سودوإيفيدرين",
+    en: "Pseudoephedrine",
+    aliases: ["سودوافدرين","سودوافيدرين","بسودوافدرين"],
+    brands: [],
+    pregnancy: {
+      category: "B2",
+      routeLabel: "فموي",
+      sources: ["tgaMaternity","spsRhinitis","mtbPseudoephedrine"],
+      review() {
+        return {
+          level: "warning",
+          title: "يُتجنّب لعلاج انسداد الأنف في الحمل",
+          description: "يُتجنّب خصوصًا في أول 3 شهور. راجعي المكونات الفعالة في أدوية البرد المركبة."
+        };
+      }
+    },
+    lactation: {
+      level: "warning",
+      title: "يفضّل بديل أثناء الرضاعة",
+      milk: "ممكن يقلّل إدرار اللبن حتى بعد جرعة واحدة، وممكن يسبب تهيّج عند بعض الرضّع.",
+      sources: ["lactPseudoephedrine"]
+    }
+  },
+  {
+    id: "xylometazoline",
+    ar: "زيلوميتازولين",
+    en: "Xylometazoline",
+    aliases: ["Otrivine","Otrivin Adult"],
+    brands: [{ name: "Otrivin", aliases: ["أوتريفين","اوتريفين","اتروفين"] }],
+    pregnancy: {
+      categoryStatus: "غير مذكور",
+      routeLabel: "بخاخ أنف · Otrivin Adult",
+      sources: ["auOtrivin","spsRhinitis"],
+      review() {
+        return {
+          level: "warning",
+          title: "يُمنع أثناء الحمل حسب نشرة Otrivin Adult",
+          description: "النشرة الأسترالية بتوصي بعدم استخدام البخاخ ده أثناء الحمل. المحلول الملحي خيار أولي للانسداد البسيط."
+        };
+      }
+    },
+    lactation: {
+      title: "ممكن لفترة قصيرة لو مطلوب",
+      milk: "LactMed بيتوقع انتقال قليل جدًا للبن مع الاستخدام الموضعي. التزمي بمدة النشرة لتجنّب الاحتقان الارتدادي.",
+      sources: ["lactXylometazoline","auOtrivin"]
+    }
+  },
+  {
+    id: "budesonide-nasal",
+    ar: "بوديزونيد بخاخ أنف",
+    en: "Budesonide (Nasal)",
+    aliases: ["رينوكورت","راينوكورت","بوديسونيد انفي"],
+    brands: [{ name: "Rhinocort", aliases: [] }],
+    pregnancy: {
+      category: "A",
+      routeLabel: "بخاخ أنف لحساسية الأنف",
+      sources: ["tgaMaternity","spsRhinitis"],
+      review() {
+        return {
+          level: "info",
+          title: "ممكن لو الحساسية مستمرة",
+          description: "بخاخ كورتيزون موضعي لحساسية الأنف. راجعي طريقة الاستخدام والمدة حسب الوصفة."
+        };
+      }
+    },
+    lactation: {
+      title: "مناسب عادةً وقت الرضاعة",
+      milk: "الامتصاص من بخاخ الأنف قليل. NHS SPS بيسمح باستخدام الشكل الأنفي أثناء الرضاعة.",
+      sources: ["spsCorticosteroids"]
+    }
+  },
+  {
+    id: "dextromethorphan",
+    ar: "ديكستروميثورفان",
+    en: "Dextromethorphan",
+    aliases: [],
+    brands: [],
+    pregnancy: {
+      category: "A",
+      routeLabel: "فموي، مادة واحدة",
+      sources: ["tgaMaternity","mtbDextromethorphan"],
+      review() {
+        return {
+          level: "info",
+          title: "ممكن عند الحاجة للكحة الجافة",
+          description: "البيانات المتاحة مطمئنة إجمالًا. لو محتاجة علاج للكحة، اختاري مستحضر بمادة واحدة ومن غير كحول."
+        };
+      }
+    },
+    lactation: {
+      title: "مناسب عادةً وقت الرضاعة",
+      milk: "الكمية اللي بتوصل للبن قليلة جدًا بالجرعات المعتادة. اختاري مستحضر من غير كحول.",
+      sources: ["lactDextromethorphan"]
+    }
+  },
+  {
+    id: "chlorpheniramine",
+    ar: "كلورفينيرامين",
+    en: "Chlorpheniramine",
+    aliases: ["كلورفينامين","Chlorphenamine","بيريتون"],
+    brands: [{ name: "Piriton", aliases: [] }],
+    pregnancy: {
+      category: "A",
+      routeLabel: "فموي، مادة واحدة",
+      sources: ["drugsChlorpheniramine","uktisChlorphenamine","spsRhinitis"],
+      review() {
+        return {
+          level: "info",
+          title: "ممكن لو محتاجة مضاد حساسية مُنوّم",
+          description: "ممكن يسبب نعاس. عادةً يفضّل Loratadine أو Cetirizine لو مناسبين للحالة."
+        };
+      }
+    },
+    lactation: {
+      title: "ممكن استخدامه لفترة قصيرة عند الحاجة",
+      milk: "لو احتجتي مضاد حساسية مُنوّم، NHS SPS بيفضّل Chlorpheniramine. راقبي النعاس أو ضعف الرضاعة.",
+      sources: ["lactChlorpheniramine","spsAntihistamines"]
+    }
   }
 ];
+
+function reviewSystemicNsaid(week) {
+  if (week >= 28) {
+    return {
+      level: "warning",
+      title: "يُمنع في الثلث الأخير",
+      description: "يزيد خطر غلق القناة الشريانية في الجنين ومضاعفات تانية. راجعي الطبيب لاختيار بديل."
+    };
+  }
+  if (week >= 20) {
+    return {
+      level: "warning",
+      title: "يُتجنّب من الأسبوع 20",
+      description: "الاستخدام يحتاج توجيه طبي بسبب خطر التأثير على كُلى الجنين وقلة السائل الأمنيوسي."
+    };
+  }
+  return {
+    level: "warning",
+    title: "راجعي الطبيب قبل الاستخدام",
+    description: "قرار استخدام مضاد الالتهاب في الحمل حسب السبب وأسبوع الحمل."
+  };
+}
 
 function readNumber(value) {
   const normalized = String(value ?? "").trim()
