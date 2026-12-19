@@ -197,7 +197,7 @@ function children(med) {
             </select></label>
           </div>
           <div id="estimate" class="estimate" aria-live="polite" hidden></div>
-          <button type="submit" class="primary-button">احسب للتدريب</button>
+          <button type="submit" class="primary-button">احسب</button>
         </form>
       </section>
       <section class="result-panel" id="dose-result" aria-labelledby="dose-heading" hidden>
@@ -222,7 +222,6 @@ function bindCalculator(rule) {
   const output = document.querySelector("#dose-output");
   const details = document.querySelector("#dose-details");
   const detailsBody = document.querySelector("#dose-details-body");
-  const submit = form.querySelector('button[type="submit"]');
 
   function ageMonths() {
     const value = readNumber(fields.age.value);
@@ -234,7 +233,6 @@ function bindCalculator(rule) {
     const hasMeasured = fields.weight.value.trim() !== "";
     estimate.hidden = value === null || hasMeasured;
     estimate.innerHTML = estimate.hidden ? "" : `<span>وزن تقديري</span><strong>${amount(value)} كجم</strong>`;
-    submit.textContent = hasMeasured ? "احسب الجرعة" : "احسب للتدريب";
     resultPanel.hidden = true;
     output.innerHTML = "";
   }
@@ -257,8 +255,8 @@ function bindCalculator(rule) {
   form.addEventListener("submit", event => {
     event.preventDefault();
     const age = ageMonths();
-    const training = fields.weight.value.trim() === "";
-    const weight = training ? estimatedWeight(age) : readNumber(fields.weight.value);
+    const usesEstimatedWeight = fields.weight.value.trim() === "";
+    const weight = usesEstimatedWeight ? estimatedWeight(age) : readNumber(fields.weight.value);
     const selectedStrength = fields.strength.value;
     const strength = selectedStrength === "" ? null : rule.strengths[Number(selectedStrength)];
     if (!Number.isInteger(age) || age < rule.minAgeMonths || age > rule.maxAgeMonths) {
@@ -276,16 +274,21 @@ function bindCalculator(rule) {
     const result = pediatricDose(rule, weight, strength);
     present(`<div class="dose-summary">
         <span>تركيز العبوة ${latin(strengthText(strength))}</span>
-        ${training ? '<span class="pill training">للتدريب فقط</span>' : ""}
+        <span class="pill ${usesEstimatedWeight ? "estimate-pill" : ""}">وزن ${usesEstimatedWeight ? "تقديري" : "مقاس"} ${amount(weight)} كجم</span>
       </div>
       <div class="dose-metrics">
         <div class="dose-volume" dir="ltr">${amount(result.ml)} <span>mL</span></div>
-        <p class="dose-equivalent">لكل جرعة <span aria-hidden="true">·</span> ${latin(format.format(result.mg) + " mg")}</p>
+        <p class="dose-equivalent">لكل جرعة <span aria-hidden="true">·</span> ${latin(format.format(result.mg) + " mg")}
+          <span aria-hidden="true">·</span> ${latin(format.format(rule.mgPerKg) + " mg/kg/dose")}</p>
       </div>
       <div class="dose-schedule">
         <p><strong>كل ${latin(rule.intervalHours.join("–"))} ساعات</strong> عند الحاجة</p>
-        <p>حد 24 ساعة: <strong>${amount(rule.maxDoses)} جرعات <span aria-hidden="true">·</span> ${latin(format.format(result.dailyMg) + " mg")}</strong></p>
-      </div>`, `<p class="result-note">${training ? "وزن تقديري" : "وزن مقاس"} ${amount(weight)} كجم · ${rule.form} · ${rule.indications.join(" أو ")}.</p>
+        <p class="dose-limit"><span>حد 24 ساعة</span>
+          <strong>${latin(format.format(rule.maxMgPerKgPerDay) + " mg/kg/day")}</strong>
+          <span>${amount(rule.maxDoses)} جرعات <span aria-hidden="true">·</span> ${latin(format.format(result.dailyMg) + " mg")}</span>
+        </p>
+      </div>`, `<p class="result-note">${rule.form} · ${rule.indications.join(" أو ")}.</p>
+      ${usesEstimatedWeight ? '<p class="result-note">أكّد وزن الطفل المقاس قبل الصرف.</p>' : ""}
       <p class="result-note">أكّد التركيز وأداة القياس، وراجع أي دواء تاني فيه <bdi lang="en" dir="ltr">${rule.activeIngredient}</bdi>.</p>
       <p class="result-note">الوزن غير المعتاد أو وجود مشكلة في الكُلى أو الكبد يحتاج مراجعة فردية للجرعة.</p>
       ${sourceLinks([...rule.references, "apls", "weight"])}`);

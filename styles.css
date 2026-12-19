@@ -116,10 +116,11 @@ select[name="strength"]{direction:ltr;text-align:right;padding-right:.7rem;paddi
 .dose-equivalent bdi{color:var(--ink);font-weight:700}
 .dose-schedule{display:grid;gap:.05rem;font-size:.89rem;color:var(--muted)}
 .dose-schedule strong{color:var(--ink)}
+.dose-limit{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 .4rem}
 .dose-details{padding:.6rem .95rem;background:var(--paper)}
 .dose-details summary{cursor:pointer;color:var(--teal);font-size:.89rem;font-weight:700}
 .dose-details p+p{margin-top:.3rem}
-.training{background:var(--amber);color:var(--amber-ink)}
+.estimate-pill{background:var(--amber);color:var(--amber-ink)}
 .numeric-unit{white-space:nowrap}
 .sources{border-top:1px solid var(--line);padding-top:.54rem;margin-top:.74rem}
 .sources summary{color:var(--teal);cursor:pointer;font-weight:700;font-size:.92rem}
