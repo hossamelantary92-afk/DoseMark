@@ -198,14 +198,17 @@ function children(med) {
           </div>
           <div id="estimate" class="estimate" aria-live="polite" hidden></div>
           <button type="submit" class="primary-button">احسب للتدريب</button>
-          <details class="sources care-details"><summary>حالة خاصة؟</summary>
-            <label class="check-row"><input type="checkbox" name="special"> وزن غير معتاد أو مشكلة معروفة في الكُلى أو الكبد</label>
-          </details>
         </form>
       </section>
-      <section class="panel result-panel" id="dose-result" aria-labelledby="dose-heading" hidden>
-        <h2 id="dose-heading">النتيجة</h2>
-        <div id="dose-output" aria-live="polite"></div>
+      <section class="result-panel" id="dose-result" aria-labelledby="dose-heading" hidden>
+        <div class="panel dose-card">
+          <h2 id="dose-heading">النتيجة</h2>
+          <div id="dose-output" aria-live="polite"></div>
+        </div>
+        <details class="panel dose-details" id="dose-details" hidden>
+          <summary>التفاصيل</summary>
+          <div id="dose-details-body"></div>
+        </details>
       </section>
     </div>`;
   bindCalculator(rule);
@@ -217,6 +220,8 @@ function bindCalculator(rule) {
   const estimate = document.querySelector("#estimate");
   const resultPanel = document.querySelector("#dose-result");
   const output = document.querySelector("#dose-output");
+  const details = document.querySelector("#dose-details");
+  const detailsBody = document.querySelector("#dose-details-body");
   const submit = form.querySelector('button[type="submit"]');
 
   function ageMonths() {
@@ -234,8 +239,11 @@ function bindCalculator(rule) {
     output.innerHTML = "";
   }
 
-  function present(content) {
+  function present(content, extra = "") {
     output.innerHTML = content;
+    detailsBody.innerHTML = extra;
+    details.hidden = !extra;
+    details.open = false;
     resultPanel.hidden = false;
     if (window.matchMedia("(max-width: 730px)").matches) {
       resultPanel.scrollIntoView({
@@ -253,10 +261,6 @@ function bindCalculator(rule) {
     const weight = training ? estimatedWeight(age) : readNumber(fields.weight.value);
     const selectedStrength = fields.strength.value;
     const strength = selectedStrength === "" ? null : rule.strengths[Number(selectedStrength)];
-    if (fields.special.checked) {
-      present(alertBox("warning", "الجرعة تحتاج مراجعة فردية", "راجع المرجع المناسب للحالة قبل الحساب."));
-      return;
-    }
     if (!Number.isInteger(age) || age < rule.minAgeMonths || age > rule.maxAgeMonths) {
       present(alertBox("warning", "تأكّد من العمر", "الحاسبة الحالية من سنتين لحد نهاية عمر 12 سنة."));
       return;
@@ -270,17 +274,21 @@ function bindCalculator(rule) {
       return;
     }
     const result = pediatricDose(rule, weight, strength);
-    const mode = training ? "تقديري · للتدريب فقط" : "بالوزن المقاس";
-    present(`<div class="dose-summary"><span class="pill ${training ? "training" : ""}">${mode}</span>
-      <span>تركيز العبوة ${latin(strengthText(strength))}</span></div>
-      <div class="result-metrics"><div><b>${amount(result.mg)}</b><small dir="ltr">mg</small></div><div><b>${amount(result.ml)}</b><small dir="ltr">mL</small></div></div>
-      <p class="result-note">لكل جرعة · وزن ${amount(weight)} كجم</p>
-      <dl class="detail-list"><div><dt>التكرار</dt><dd>كل ${latin(rule.intervalHours.join("–"))} ساعات عند الحاجة</dd></div>
-      <div><dt>الحد خلال 24 ساعة</dt><dd>${amount(rule.maxDoses)} جرعات · ${latin(format.format(result.dailyMg) + " mg")}</dd></div></dl>
-      <details class="sources"><summary>التفاصيل</summary>
-        <p class="result-note">${rule.form} · ${rule.indications.join(" أو ")}. أكّد التركيز وأداة القياس، وراجع أي دواء تاني فيه <bdi lang="en" dir="ltr">${rule.activeIngredient}</bdi>.</p>
-        ${sourceLinks([...rule.references, "apls", "weight"])}
-      </details>`);
+    present(`<div class="dose-summary">
+        <span>تركيز العبوة ${latin(strengthText(strength))}</span>
+        ${training ? '<span class="pill training">للتدريب فقط</span>' : ""}
+      </div>
+      <div class="dose-metrics">
+        <div class="dose-volume" dir="ltr">${amount(result.ml)} <span>mL</span></div>
+        <p class="dose-equivalent">لكل جرعة <span aria-hidden="true">·</span> ${latin(format.format(result.mg) + " mg")}</p>
+      </div>
+      <div class="dose-schedule">
+        <p><strong>كل ${latin(rule.intervalHours.join("–"))} ساعات</strong> عند الحاجة</p>
+        <p>حد 24 ساعة: <strong>${amount(rule.maxDoses)} جرعات <span aria-hidden="true">·</span> ${latin(format.format(result.dailyMg) + " mg")}</strong></p>
+      </div>`, `<p class="result-note">${training ? "وزن تقديري" : "وزن مقاس"} ${amount(weight)} كجم · ${rule.form} · ${rule.indications.join(" أو ")}.</p>
+      <p class="result-note">أكّد التركيز وأداة القياس، وراجع أي دواء تاني فيه <bdi lang="en" dir="ltr">${rule.activeIngredient}</bdi>.</p>
+      <p class="result-note">الوزن غير المعتاد أو وجود مشكلة في الكُلى أو الكبد يحتاج مراجعة فردية للجرعة.</p>
+      ${sourceLinks([...rule.references, "apls", "weight"])}`);
   });
 }
 
@@ -363,6 +371,7 @@ function render() {
   else if (screen === "saved") savedDrugs();
   else if (screen === "references") referencesPage();
   else home();
+  main.dataset.screen = screen;
   if (previousHash && previousHash !== location.hash) {
     window.scrollTo({ top: 0, behavior: "instant" });
     main.focus({ preventScroll: true });

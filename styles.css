@@ -31,6 +31,7 @@ h1,h2,h3{line-height:1.38}
 #desktop-nav a[aria-current]{background:var(--mint);color:var(--teal)}
 .main{padding-block:2rem 3.35rem;min-height:65dvh}
 .main:focus{outline:none}
+.main[data-screen="home"]{min-height:0;padding-bottom:.8rem}
 .home-title{max-width:39rem;margin:0 auto 1rem;text-align:center;font-size:clamp(1.65rem,4vw,2.25rem)}
 .section-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.65rem,2vw,1.05rem);max-width:39rem;margin-inline:auto}
 .section-choices a{min-width:0;display:flex;flex-direction:column;overflow:hidden;background:var(--paper);
@@ -97,30 +98,28 @@ select[name="strength"]{direction:ltr;text-align:right;padding-right:.7rem;paddi
 .change-drug svg{width:1rem;height:1rem}
 .entry-panel .primary-button{margin-top:.8rem}
 .entry-panel .estimate{margin:.7rem 0 0}
-.care-details summary{font-weight:400;font-size:.86rem}
 .maternal-card{max-width:44rem}
 .maternal-card>label{display:block;max-width:16rem}
 .maternal-card>label+#pregnancy-output:not(:empty){margin-top:.72rem}
-input[type="checkbox"]{width:1rem;height:1rem;accent-color:var(--teal);flex:0 0 auto}
-.check-row{display:flex;align-items:start;gap:.5rem;font-weight:400;margin:.65rem 0 .8rem}
-.check-row input{margin-top:.38rem}
 .primary-button{width:100%;min-height:3rem;background:var(--teal);color:white;border:0;border-radius:.72rem;font-weight:700}
 .primary-button:hover{background:var(--hover)}
-.result-panel{background:#eaf3ee;scroll-margin-block-start:1rem}
-.result-panel h2{margin-bottom:.7rem}
-.dose-summary{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem .65rem;font-size:.8rem;color:var(--muted)}
+.result-panel{display:grid;gap:.55rem;min-width:0;scroll-margin-block-start:1rem}
+.dose-card{background:#f1f8f4}
+.dose-card h2{font-size:1.15rem;margin-bottom:.38rem}
+.dose-summary{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.3rem .55rem;color:var(--muted);font-size:.79rem}
 .dose-summary bdi{font-weight:700;color:var(--ink)}
-.result-panel .detail-list>div:first-child{padding-top:.15rem}
-.result-metrics{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:.8rem;background:var(--paper);padding:.85rem 0;margin:.7rem 0;text-align:center;direction:ltr}
-.result-metrics>div+div{border-inline-start:1px solid var(--line)}
-.result-metrics b,.result-metrics small{font-family:system-ui,sans-serif;display:block;line-height:1.2}
-.result-metrics b{font-size:clamp(1.7rem,4vw,2.45rem)}
-.result-metrics small{color:var(--muted)}
+.dose-metrics{text-align:center;padding:.58rem .25rem .66rem;margin:.55rem 0;
+  border:1px solid var(--line);border-radius:.8rem;background:var(--paper)}
+.dose-volume{font:750 clamp(2.1rem,6vw,2.75rem)/1.12 system-ui,sans-serif;color:var(--ink)}
+.dose-volume span{font-size:.43em;color:var(--teal)}
+.dose-equivalent{font-size:.86rem;color:var(--muted);margin-top:.15rem}
+.dose-equivalent bdi{color:var(--ink);font-weight:700}
+.dose-schedule{display:grid;gap:.05rem;font-size:.89rem;color:var(--muted)}
+.dose-schedule strong{color:var(--ink)}
+.dose-details{padding:.6rem .95rem;background:var(--paper)}
+.dose-details summary{cursor:pointer;color:var(--teal);font-size:.89rem;font-weight:700}
+.dose-details p+p{margin-top:.3rem}
 .training{background:var(--amber);color:var(--amber-ink)}
-.detail-list{margin:.7rem 0}
-.detail-list div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 .65rem;border-bottom:1px solid var(--line);padding:.3rem 0}
-.detail-list dt{color:var(--muted)}
-.detail-list dd{margin:0;font-weight:700}
 .numeric-unit{white-space:nowrap}
 .sources{border-top:1px solid var(--line);padding-top:.54rem;margin-top:.74rem}
 .sources summary{color:var(--teal);cursor:pointer;font-weight:700;font-size:.92rem}
@@ -136,8 +135,7 @@ input[type="checkbox"]{width:1rem;height:1rem;accent-color:var(--teal);flex:0 0 
 .category strong{font:700 1.3rem system-ui,sans-serif}
 .empty{color:var(--muted);grid-column:1/-1}
 .empty .action-link{margin-top:.5rem}
-.site-footer{display:flex;gap:.7rem;align-items:center;border-top:1px solid var(--line);color:var(--muted);padding:1rem 0 1.4rem;font-size:.85rem}
-.site-footer a{margin-inline-start:auto}
+.site-footer{text-align:center;color:var(--muted);padding:.3rem 0 1.25rem;font-size:.8rem}
 .mobile-navigation{display:none}
 @media(max-width:730px){
   .masthead{border-bottom:1px solid var(--line)}.header-inner,.main,.site-footer{width:calc(100% - 1.5rem)}
