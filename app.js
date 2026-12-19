@@ -129,11 +129,7 @@ function picker(route) {
     ...group, count: drugs.filter(med => med.group === group.id).length
   })).filter(group => group.count);
 
-  function filterButton(group) {
-    return `<button type="button" data-group="${group.id}" aria-pressed="${screenGroups[route] === group.id}" aria-controls="matches">
-      <span>${group.label}</span><span class="filter-count" aria-hidden="true">${group.count}</span>
-    </button>`;
-  }
+  const filterGroups = [{ id: "all", label: "الكل", count: drugs.length }, ...availableGroups];
   main.innerHTML = `<section class="search-hero">
     <h1>${title}</h1>
     <div class="search-input">${icon("search")}
@@ -141,12 +137,11 @@ function picker(route) {
       <input id="drug-search" type="search" placeholder="الاسم التجاري أو المادة الفعالة" autocomplete="off">
     </div>
   </section>
-  <div class="group-filters" id="drug-filters" role="group" aria-label="المجموعات العلاجية">
-    <div class="filters-header">
-      <p>المجموعات العلاجية</p>
-      ${filterButton({ id: "all", label: "الكل", count: drugs.length })}
-    </div>
-    <div class="filter-tiles">${availableGroups.map(filterButton).join("")}</div>
+  <div class="group-filters">
+    <label for="drug-filters">المجموعات العلاجية</label>
+    <select id="drug-filters" aria-controls="matches">
+      ${filterGroups.map(group => `<option value="${group.id}"${screenGroups[route] === group.id ? " selected" : ""}>${group.label} (${group.count})</option>`).join("")}
+    </select>
   </div>
   <section class="catalog-results" id="matches" aria-label="نتائج البحث" aria-live="polite"></section>`;
 
@@ -187,13 +182,8 @@ function picker(route) {
     }).join("");
   }
 
-  filterBar.addEventListener("click", event => {
-    const button = event.target.closest("button[data-group]");
-    if (!button) return;
-    screenGroups[route] = button.dataset.group;
-    for (const filter of filterBar.querySelectorAll("button")) {
-      filter.setAttribute("aria-pressed", String(filter === button));
-    }
+  filterBar.addEventListener("change", () => {
+    screenGroups[route] = filterBar.value;
     showResults();
   });
   search.addEventListener("input", () => {
@@ -236,75 +226,59 @@ function strengthPicker(strengths, label = "التركيز على العبوة",
       <option value="0">${strengthText(strengths[0])}</option>
     </select></label>`;
   }
-  return `<div class="wide">
+  return `<div class="wide strength-field">
     <span class="field-label" id="strength-label">${label}</span>
     <input type="hidden" name="strength" value="">
-    <button class="strength-trigger" type="button" aria-haspopup="dialog"
-        aria-expanded="false" aria-controls="strength-menu" aria-labelledby="strength-label strength-selected">
-      <span id="strength-selected">${prompt}</span>
-    </button>
-    <dialog class="strength-menu" id="strength-menu" aria-label="${label}">
-      <div class="strength-menu-actions">
-        <button type="button" class="strength-dismiss" aria-label="إغلاق القائمة">×</button>
+    <div class="strength-picker">
+      <button class="strength-trigger" type="button"
+          aria-expanded="false" aria-controls="strength-menu" aria-labelledby="strength-label strength-selected">
+        <span id="strength-selected">${prompt}</span>
+      </button>
+      <div class="strength-menu strength-options" id="strength-menu" role="group" aria-labelledby="strength-label" hidden>
+        ${strengths.map((item, i) => `<button type="button" data-strength="${i}" aria-pressed="false" dir="ltr">${strengthText(item)}</button>`).join("")}
       </div>
-      <div class="strength-options">${strengths.map((item, i) => `
-        <button type="button" data-strength="${i}" aria-pressed="false" dir="ltr"${i === 0 ? " autofocus" : ""}>${strengthText(item)}</button>`).join("")}
-      </div>
-    </dialog>
+    </div>
   </div>`;
 }
 
 function bindStrengthPicker(form, onSelect) {
-  const menu = form.querySelector(".strength-menu");
-  if (!menu) return;
-  const trigger = form.querySelector(".strength-trigger");
+  const picker = form.querySelector(".strength-picker");
+  if (!picker) return;
+  const menu = picker.querySelector(".strength-menu");
+  const trigger = picker.querySelector(".strength-trigger");
   const selected = trigger.querySelector("#strength-selected");
   const buttons = [...menu.querySelectorAll("[data-strength]")];
-  const nativeDialog = typeof menu.showModal === "function";
 
-  trigger.addEventListener("click", () => {
-    if (menu.open) return;
-    menu.classList.remove("is-anchored");
-    const field = trigger.getBoundingClientRect();
-    menu.style.setProperty("--strength-width", `${field.width}px`);
-    if (nativeDialog) menu.showModal();
-    else menu.setAttribute("open", "");
-    const menuTop = field.bottom + 6;
-    const menuFits = field.top >= 0 && menuTop + menu.offsetHeight + 12 < window.innerHeight;
-    if (menuFits) {
-      menu.style.setProperty("--strength-top", `${menuTop}px`);
-      menu.style.setProperty("--strength-left", `${field.left}px`);
-      menu.classList.add("is-anchored");
+  function setOpen(open) {
+    menu.hidden = !open;
+    trigger.setAttribute("aria-expanded", String(open));
+  }
+
+  trigger.addEventListener("click", () => setOpen(menu.hidden));
+  picker.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !menu.hidden) {
+      event.preventDefault();
+      setOpen(false);
+      trigger.focus({ preventScroll: true });
+    } else if (event.target === trigger && event.key === "ArrowDown") {
+      event.preventDefault();
+      setOpen(true);
+      const active = buttons.find(button => button.dataset.strength === form.elements.strength.value);
+      (active ?? buttons[0]).focus({ preventScroll: true });
     }
-    trigger.setAttribute("aria-expanded", "true");
-    const active = buttons.find(button => button.dataset.strength === form.elements.strength.value);
-    (active ?? buttons[0]).focus({ preventScroll: true });
   });
-
-  function resetFocus() {
-    trigger.setAttribute("aria-expanded", "false");
-    trigger.focus({ preventScroll: true });
-  }
-
-  function dismiss() {
-    if (nativeDialog) menu.close();
-    else {
-      menu.removeAttribute("open");
-      resetFocus();
-    }
-  }
-
-  menu.addEventListener("close", resetFocus);
-  menu.querySelector(".strength-dismiss").addEventListener("click", dismiss);
+  picker.addEventListener("focusout", event => {
+    if (event.relatedTarget && !picker.contains(event.relatedTarget)) setOpen(false);
+  });
   menu.addEventListener("click", event => {
-    if (event.target === menu) dismiss();
     const choice = event.target.closest("[data-strength]");
     if (!choice) return;
     form.elements.strength.value = choice.dataset.strength;
     selected.textContent = choice.textContent.trim();
     selected.dir = "ltr";
     buttons.forEach(button => button.setAttribute("aria-pressed", String(button === choice)));
-    dismiss();
+    setOpen(false);
+    trigger.focus({ preventScroll: true });
     onSelect(Number(choice.dataset.strength));
   });
 }
@@ -687,6 +661,11 @@ function render() {
   }
   previousHash = location.hash || "#home";
 }
+
+document.addEventListener("pointerdown", event => {
+  const active = main.querySelector('.strength-trigger[aria-expanded="true"]');
+  if (active && !active.closest(".strength-picker").contains(event.target)) active.click();
+});
 
 main.addEventListener("click", event => {
   const newSearch = event.target.closest("[data-new-search]");
