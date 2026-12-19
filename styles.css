@@ -75,7 +75,7 @@ h1,h2,h3{line-height:1.38}
 .page-heading .icon-tile{width:3.3rem;height:3.3rem}
 label,legend{font-weight:700;font-size:.9rem}
 input:not([type="radio"],[type="checkbox"]),select{font-size:1rem}
-label>input:not([type="radio"],[type="checkbox"]),select,.age-fields input{
+label>input:not([type="radio"],[type="checkbox"]),select{
   display:block;width:100%;min-width:0;min-height:2.95rem;padding:.41rem .7rem;margin-top:.21rem;border:1px solid #b7d0c7;
   border-radius:.68rem;background:var(--soft);color:var(--ink);font-weight:400;
 }
@@ -88,7 +88,6 @@ select{appearance:none;padding-inline-end:2rem;background-image:url("data:image/
 .form-grid .wide{grid-column:1/-1}
 .field-label{display:block;font-weight:700;margin-bottom:.33rem}
 .calculator-indication{font-size:.85rem;color:var(--muted);margin-bottom:.55rem}
-.dose-card .calculator-indication{text-align:center;margin:0 0 .25rem}
 .strength-trigger{display:flex;align-items:center;justify-content:space-between;gap:.6rem;
   width:100%;min-height:3rem;padding:.55rem .7rem;background:#edf5f1;color:var(--ink);
   border:1px solid #aec8bd;border-radius:.72rem;text-align:start}
@@ -114,10 +113,18 @@ select{appearance:none;padding-inline-end:2rem;background-image:url("data:image/
 
 @media(max-width:360px){.strength-options{grid-template-columns:1fr}}
 fieldset{min-inline-size:0;margin:0;padding:0;border:0}
-fieldset{min-inline-size:0;margin:0;padding:0;border:0}
-.age-fields>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(5rem,.9fr);gap:.3rem}
 .age-fields legend{padding:0}
-.age-fields select{padding-inline-start:.43rem;padding-inline-end:1.5rem;background-position:left .45rem center;background-size:.65rem}
+.age-control{display:grid;grid-template-columns:minmax(0,1fr) minmax(4.15rem,40%);align-items:stretch;
+  margin-top:.21rem;min-height:2.95rem;border:1px solid #b7d0c7;border-radius:.68rem;
+  background:var(--soft);transition:border-color .15s,box-shadow .15s}
+.age-fields.wide .age-control{grid-template-columns:minmax(0,1fr) minmax(5rem,30%)}
+.age-control:focus-within{border-color:var(--teal);box-shadow:0 0 0 2px var(--mint)}
+.age-control :is(input,select){width:100%;min-width:0;min-height:2.82rem;margin:0;
+  border:0;background-color:transparent;color:var(--ink);font-weight:400}
+.age-control input{border-radius:0 .62rem .62rem 0;padding:.41rem .58rem;font-variant-numeric:tabular-nums}
+.age-control select{border-inline-start:1px solid #b7d0c7;border-radius:.62rem 0 0 .62rem;
+  padding:.41rem .4rem .41rem 1.25rem;background-position:left .4rem center;background-size:.6rem}
+.age-control :is(input,select):focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
 select[name="strength"]{direction:ltr;text-align:right;padding-right:.7rem;padding-left:2rem}
 .estimate,.category{background:var(--amber);color:var(--amber-ink);display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.5rem .75rem;border-radius:.7rem;margin:1rem 0;font-size:.9rem}
 .medicine-heading{margin-bottom:.85rem}
@@ -132,31 +139,44 @@ select[name="strength"]{direction:ltr;text-align:right;padding-right:.7rem;paddi
 .primary-button{width:100%;min-height:3rem;background:var(--teal);color:white;border:0;border-radius:.72rem;font-weight:700}
 .primary-button:hover{background:var(--hover)}
 .result-panel{display:grid;gap:.55rem;min-width:0;scroll-margin-block-start:1rem}
-.dose-card{background:#f1f8f4}
-.dose-card h2{font-size:1.15rem;margin-bottom:.38rem}
-.dose-summary{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.3rem .55rem;color:var(--muted);font-size:.79rem}
-.dose-summary bdi{font-weight:700;color:var(--ink)}
-.dose-metrics{text-align:center;padding:.58rem .25rem .66rem;margin:.55rem 0;
-  border:1px solid var(--line);border-radius:.8rem;background:var(--paper)}
-.dose-volume{font:750 clamp(2.1rem,6vw,2.75rem)/1.12 system-ui,sans-serif;color:var(--ink)}
-.dose-volume span{font-size:.43em;color:var(--teal)}
-.dose-equivalent{font-size:.86rem;color:var(--muted);margin-top:.15rem}
+.dose-card{background:var(--paper);border-color:#c9dfd4}
+.dose-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  gap:.4rem .75rem;margin-bottom:.7rem}
+.dose-header h2{font-size:1.08rem;line-height:1.45;margin:0}
+.dose-concentration{display:grid;gap:.06rem;padding:.29rem .52rem;border-radius:.56rem;
+  color:var(--muted);background:var(--soft);font-size:.73rem;line-height:1.4}
+.dose-concentration bdi{font-size:.77rem;font-weight:700;color:var(--ink)}
+.dose-indication{margin:0 0 .55rem;color:var(--muted);font-size:.85rem;line-height:1.5}
+.dose-metrics{padding:.72rem .4rem .62rem;text-align:center;border-radius:.83rem;
+  background:#eaf5ef;border:1px solid #dcece3}
+.dose-volume{display:flex;align-items:baseline;justify-content:center;gap:.4rem;
+  font:750 clamp(2.55rem,7vw,3.15rem)/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)}
+.dose-volume span{font-size:.4em;color:var(--teal)}
+.dose-equivalent{margin-top:.31rem;font-size:.85rem;color:var(--muted)}
 .dose-equivalent bdi{color:var(--ink);font-weight:700}
-.dose-schedule{font-size:.89rem;color:var(--muted)}
-.dose-interval{text-align:center;padding:.05rem 0 .55rem}
-.dose-interval strong{color:var(--ink)}
-.dose-interval>span{display:block;font-size:.78rem;line-height:1.4;margin-top:.1rem}
-.dose-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;padding-top:.48rem;border-top:1px solid var(--line)}
-.dose-facts>div+div{padding-inline-start:.6rem;border-inline-start:1px solid var(--line)}
-.dose-facts dt{font-size:.78rem}
-.dose-facts dd{margin:0;color:var(--ink);font-weight:700;font-size:.87rem}
-.dose-facts .dose-cap{font-size:.76rem;color:var(--muted);font-weight:400}
-.dose-details{padding:.6rem .95rem;background:var(--paper)}
-.dose-details summary{cursor:pointer;color:var(--teal);font-size:.89rem;font-weight:700}
-.dose-details p+p{margin-top:.3rem}
-.numeric-unit{white-space:nowrap}
-.sources{border-top:1px solid var(--line);padding-top:.54rem;margin-top:.74rem}
-.sources summary{color:var(--teal);cursor:pointer;font-weight:700;font-size:.92rem}
+.dose-interval{width:fit-content;max-width:100%;margin:.53rem auto 0;padding-top:.39rem;
+  border-top:1px solid #cddfd5;color:var(--teal);font-size:.9rem;line-height:1.4}
+.dose-interval strong{color:var(--teal)}
+.dose-interval>span{display:block;font-size:.75rem;color:var(--muted);margin-top:.08rem}
+.dose-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:.66rem 0 0}
+.dose-facts>div{min-width:0}
+.dose-facts>div+div{padding-inline-start:.67rem;border-inline-start:1px solid var(--line)}
+.dose-facts dt{font-size:.77rem;color:var(--muted)}
+.dose-facts dd{margin:.05rem 0 0;color:var(--ink);font-weight:700;font-size:.88rem;font-variant-numeric:tabular-nums}
+.dose-facts .numeric-unit{white-space:normal;overflow-wrap:anywhere}
+.dose-facts .dose-cap{font-size:.75rem;color:var(--muted);font-weight:400}
+.dose-details{margin:.66rem 0 -.35rem;border-top:1px solid var(--line)}
+.dose-details summary{min-height:44px;display:flex;justify-content:space-between;align-items:center;
+  gap:.6rem;list-style:none;cursor:pointer;color:var(--teal);font-size:.83rem;font-weight:700}
+.dose-details summary::-webkit-details-marker{display:none}
+.dose-details summary span{display:inline-flex;gap:.38rem;align-items:center}
+.dose-details summary svg{width:.94rem;height:.94rem;flex:none}
+.dose-details summary::after{content:"";width:.42rem;height:.42rem;margin-inline-end:.18rem;
+  border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);flex:none}
+.dose-details[open] summary::after{transform:rotate(225deg)}
+.dose-details>div{padding-bottom:.5rem;font-size:.82rem}
+.dose-details .source-list{margin-top:.3rem}
+.dose-details p+p{margin-top:.25rem}
 .source-list{list-style:none;padding:0;margin:.55rem 0 0}
 .source-list a{display:flex;align-items:center;gap:.4rem;padding:.18rem 0}
 .source-list svg{width:1rem;height:1rem;flex:none}

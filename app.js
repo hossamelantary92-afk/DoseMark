@@ -272,7 +272,7 @@ function children(med) {
           ${rule.indication || rule.regimens?.some(item => item.indication) ? `<p class="calculator-indication" id="calculator-indication" aria-live="polite"${rule.indication ? "" : " hidden"}>${rule.indication ?? ""}</p>` : ""}
           <div class="form-grid">
             ${strengthPicker(rule.strengths)}
-            <fieldset class="age-fields"><legend>العمر</legend><div>
+            <fieldset class="age-fields${rule.doseBands ? " wide" : ""}"><legend>العمر</legend><div class="age-control">
               <input name="age" aria-label="العمر" inputmode="numeric" placeholder="مثال 4">
               <select name="ageUnit" aria-label="وحدة العمر"><option value="years">سنة</option><option value="months">شهر</option></select>
             </div></fieldset>
@@ -288,13 +288,16 @@ function children(med) {
       </section>
       <section class="result-panel" id="dose-result" aria-labelledby="dose-heading" hidden>
         <div class="panel dose-card">
-          <h2 id="dose-heading">النتيجة</h2>
+          <header class="dose-header">
+            <h2 id="dose-heading">النتيجة</h2>
+            <p class="dose-concentration" id="dose-concentration" hidden></p>
+          </header>
           <div id="dose-output" aria-live="polite"></div>
+          <details class="dose-details" id="dose-details" hidden>
+            <summary><span>${icon("book")} المصادر والتفاصيل</span></summary>
+            <div id="dose-details-body"></div>
+          </details>
         </div>
-        <details class="panel dose-details" id="dose-details" hidden>
-          <summary>التفاصيل</summary>
-          <div id="dose-details-body"></div>
-        </details>
       </section>
     </div>`;
   bindCalculator(rule, schedules);
@@ -309,6 +312,7 @@ function bindCalculator(rule, schedules) {
   const details = document.querySelector("#dose-details");
   const detailsBody = document.querySelector("#dose-details-body");
   const resultHeading = document.querySelector("#dose-heading");
+  const resultConcentration = document.querySelector("#dose-concentration");
   const strengthTrigger = form.querySelector(".strength-trigger");
   const indication = form.querySelector("#calculator-indication");
 
@@ -327,8 +331,11 @@ function bindCalculator(rule, schedules) {
     output.innerHTML = "";
   }
 
-  function present(content, extra = "", usesEstimatedWeight = false) {
+  function present(content, extra = "", presentation = {}) {
+    const { usesEstimatedWeight, strength } = presentation;
     resultHeading.textContent = usesEstimatedWeight ? "النتيجة التقديرية" : "النتيجة";
+    resultConcentration.hidden = !strength;
+    resultConcentration.innerHTML = strength ? `<span>تركيز العبوة</span> ${latin(strengthText(strength))}` : "";
     output.innerHTML = content;
     detailsBody.innerHTML = extra;
     details.hidden = !extra;
@@ -396,24 +403,19 @@ function bindCalculator(rule, schedules) {
     const interval = selectedRule.intervalHours;
     const cap = `${latin(format.format(result.dailyMg) + " mg")} ${count > 2 ? `· ${amount(count)} جرعات` : ""}`;
     const lastLabel = selectedRule.mgPerKgPerDay ? "الإجمالي اليومي" : "الحد اليومي";
-    present(`<div class="dose-summary">
-        <span>تركيز العبوة ${latin(strengthText(strength))}</span>
-      </div>
+    present(`${selectedRule.indication ? `<p class="dose-indication">${selectedRule.indication}</p>` : ""}
       <div class="dose-metrics">
         <div class="dose-volume" dir="ltr">${amount(volume)} <span>mL</span></div>
         <p class="dose-equivalent">الجرعة الأساسية ${latin(format.format(result.mg) + " mg")}</p>
-      </div>
-      ${strengthRule?.indication ? `<p class="calculator-indication">${strengthRule.indication}</p>` : ""}
-      <div class="dose-schedule">
         <p class="dose-interval">كل <strong>${latin(interval.join("-"))} ${interval.length > 1 ? "ساعات" : "ساعة"}</strong>${selectedRule.asNeeded ? "<span>عند الحاجة</span>" : ""}</p>
-        <dl class="dose-facts">
-          <div><dt>قاعدة الجرعة</dt><dd>${latin(basis)}</dd></div>
-          <div><dt>${lastLabel}</dt><dd>${selectedRule.maxMgPerKgPerDay ? latin(selectedRule.maxMgPerKgPerDay + " mg/kg/day") : cap}</dd>
-          ${selectedRule.maxMgPerKgPerDay ? `<dd class="dose-cap">${cap}</dd>` : ""}</div>
-        </dl>
-      </div>`, `${usesEstimatedWeight ? '<p class="result-note">أكّد الوزن المقاس قبل الصرف.</p>' : ""}
+      </div>
+      <dl class="dose-facts">
+        <div><dt>قاعدة الجرعة</dt><dd>${latin(basis)}</dd></div>
+        <div><dt>${lastLabel}</dt><dd>${selectedRule.maxMgPerKgPerDay ? latin(selectedRule.maxMgPerKgPerDay + " mg/kg/day") : cap}</dd>
+        ${selectedRule.maxMgPerKgPerDay ? `<dd class="dose-cap">${cap}</dd>` : ""}</div>
+      </dl>`, `${usesEstimatedWeight ? '<p class="result-note">أكّد الوزن المقاس قبل الصرف.</p>' : ""}
       ${selectedRule.notes ? `<p class="result-note">${selectedRule.notes}</p>` : ""}
-      ${sourceLinks(selectedRule.references.slice(0, 1))}`, usesEstimatedWeight);
+      ${sourceLinks(selectedRule.references.slice(0, 1))}`, { usesEstimatedWeight, strength });
   });
 }
 
