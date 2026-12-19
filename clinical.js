@@ -20,7 +20,14 @@ const references = {
   usCefdinir: { title: "DailyMed (الولايات المتحدة) • Cefdinir", url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0eeac6df-bad7-413e-8b41-0660f3a99373" },
   usCetirizine: { title: "DailyMed (الولايات المتحدة) • Children's Zyrtec", url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9d8e78ea-af98-4f7c-8db5-044b49582f80" },
   usAzithro: { title: "DailyMed (الولايات المتحدة) • Zithromax", url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=db52b91e-79f7-4cc1-9564-f2eee8e31c45" },
-  usLoratadine: { title: "FDA (الولايات المتحدة) • Claritin Oral Solution", url: "https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/020641Orig1s048lbl.pdf" }
+  usLoratadine: { title: "FDA (الولايات المتحدة) • Claritin Oral Solution", url: "https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/020641Orig1s048lbl.pdf" },
+  cdcStrep: { title: "CDC • التهاب الحلق العقدي", url: "https://www.cdc.gov/group-a-strep/hcp/clinical-guidance/strep-throat.html" },
+  usCephalexin: { title: "DailyMed (الولايات المتحدة) • Cephalexin", url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bb28751c-bd1b-4e7f-8271-a14c1b4314e3" },
+  usCefadroxil: { title: "DailyMed (الولايات المتحدة) • Cefadroxil", url: "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=27009a05-4d2b-4618-be76-39f348240eda" },
+  usClarithromycin: { title: "DailyMed (الولايات المتحدة) • Clarithromycin", url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=fad1e5a3-59f9-4868-9937-d3b061ab8f00" },
+  usCefaclor: { title: "DailyMed (الولايات المتحدة) • Cefaclor", url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=224af904-38f3-4210-a750-e21006db4c66" },
+  usFexofenadine: { title: "DailyMed (الولايات المتحدة) • Children’s Allegra Allergy", url: "https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?audience=consumer&setid=e2bd23c7-dfba-463a-adbe-2183970da740" },
+  usLevocetirizine: { title: "DailyMed (الولايات المتحدة) • Xyzal Oral Solution", url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1673f7ff-0c7c-4403-86cf-c05eb1475222" }
 };
 
 const medicines = [
@@ -262,6 +269,138 @@ const medicines = [
       ],
       notes: "مرض الكُلى أو الكبد يحتاج مراجعة الجرعة.",
       references: ["usLoratadine"]
+    }
+  },
+  {
+    id: "cephalexin",
+    ar: "سيفالكسين",
+    en: "Cephalexin",
+    aliases: ["Cefalexin", "سيفاليكسين"],
+    brands: [{ name: "Keflex", aliases: ["كيفلكس", "كيفليكس"] }],
+    pediatric: {
+      indication: "التهاب الحلق العقدي المؤكّد · حساسية Penicillin غير الفورية",
+      strengths: [{ mg: 125, ml: 5 }, { mg: 250, ml: 5 }],
+      minAgeMonths: 36,
+      maxAgeMonths: 155,
+      mgPerKgPerDay: 40,
+      maxMgPerDay: 1000,
+      dosesPerDay: 2,
+      intervalHours: [12],
+      timingNote: "لمدة 10 أيام",
+      notes: "يُتجنّب مع الحساسية الفورية للبنسلين. راجع الجرعة في القصور الكُلوي.",
+      references: ["cdcStrep", "usCephalexin"]
+    }
+  },
+  {
+    id: "cefadroxil",
+    ar: "سيفادروكسيل",
+    en: "Cefadroxil",
+    aliases: [],
+    brands: [
+      { name: "Duricef", aliases: ["دوريسيف"] },
+      { name: "Cefadrox", aliases: ["سيفادروكس"] }
+    ],
+    pediatric: {
+      indication: "التهاب الحلق العقدي المؤكّد · حساسية Penicillin غير الفورية",
+      strengths: [{ mg: 250, ml: 5 }, { mg: 500, ml: 5 }],
+      minAgeMonths: 36,
+      maxAgeMonths: 155,
+      mgPerKgPerDay: 30,
+      maxMgPerDay: 1000,
+      dosesPerDay: 1,
+      intervalHours: [24],
+      timingNote: "لمدة 10 أيام",
+      notes: "يُتجنّب مع الحساسية الفورية للبنسلين. راجع الجرعة في القصور الكُلوي.",
+      references: ["cdcStrep", "usCefadroxil"]
+    }
+  },
+  {
+    id: "clarithromycin",
+    ar: "كلاريثرومايسين",
+    en: "Clarithromycin",
+    aliases: ["كلاريثروميسين"],
+    brands: [
+      { name: "Klacid", aliases: ["كلاسيد", "كلاцид"] },
+      { name: "Biaxin", aliases: ["بياكسين"] }
+    ],
+    pediatric: {
+      indication: "التهاب الحلق العقدي المؤكّد · بديل في حالة حساسية Penicillin",
+      strengths: [{ mg: 125, ml: 5 }, { mg: 250, ml: 5 }],
+      minAgeMonths: 36,
+      maxAgeMonths: 155,
+      mgPerKgPerDay: 15,
+      maxMgPerDay: 500,
+      dosesPerDay: 2,
+      intervalHours: [12],
+      timingNote: "لمدة 10 أيام",
+      notes: "راجع مقاومة المضادات في بلدك والتداخلات الدوائية وتعديلات القصور الكُلوي.",
+      references: ["cdcStrep", "usClarithromycin"]
+    }
+  },
+  {
+    id: "cefaclor",
+    ar: "سيفاكلور",
+    en: "Cefaclor",
+    aliases: ["سيفاكلر"],
+    brands: [{ name: "Ceclor", aliases: ["سيكلور"] }],
+    pediatric: {
+      indication: "التهاب الأذن الوسطى الحاد · نظام الجرعتين",
+      strengths: [{ mg: 125, ml: 5 }, { mg: 250, ml: 5 }],
+      minAgeMonths: 6,
+      maxAgeMonths: 155,
+      mgPerKgPerDay: 40,
+      maxMgPerDay: 1000,
+      dosesPerDay: 2,
+      intervalHours: [12],
+      notes: "النظام ده لمطابقة الروشتة المكتوبة كل 12 ساعة.",
+      references: ["usCefaclor"]
+    }
+  },
+  {
+    id: "fexofenadine",
+    ar: "فيكسوفينادين",
+    en: "Fexofenadine",
+    aliases: ["فيكسوفينادين هيدروكلورايد"],
+    brands: [
+      { name: "Allegra", aliases: ["أليجرا", "اليجرا"] },
+      { name: "Telfast", aliases: ["تلفاست", "تيلفاست"] }
+    ],
+    pediatric: {
+      indication: "أعراض حساسية الأنف · المعلّق الفموي",
+      strengths: [{ mg: 30, ml: 5 }],
+      minAgeMonths: 24,
+      maxAgeMonths: 155,
+      dosesPerDay: 2,
+      intervalHours: [12],
+      doseBands: [
+        { maxAgeMonths: 143, mg: 30, maxMgPerDay: 60 },
+        { maxAgeMonths: 155, mg: 60, maxMgPerDay: 120 }
+      ],
+      notes: "يُؤخذ مع الماء. راجع الجرعة في حالة مرض الكُلى.",
+      references: ["usFexofenadine"]
+    }
+  },
+  {
+    id: "levocetirizine",
+    ar: "ليفوسيتيريزين",
+    en: "Levocetirizine",
+    aliases: ["ليفوسيتريزين"],
+    brands: [{ name: "Xyzal", aliases: ["زيزال", "زايزال"] }],
+    pediatric: {
+      indication: "الأرتيكاريا المزمنة مجهولة السبب · المحلول الفموي",
+      strengths: [{ mg: 2.5, ml: 5 }],
+      minAgeMonths: 6,
+      maxAgeMonths: 155,
+      dosesPerDay: 1,
+      intervalHours: [24],
+      timingNote: "مساءً",
+      doseBands: [
+        { maxAgeMonths: 71, mg: 1.25, maxMgPerDay: 1.25 },
+        { maxAgeMonths: 143, mg: 2.5, maxMgPerDay: 2.5 },
+        { maxAgeMonths: 155, mg: 5, maxMgPerDay: 5 }
+      ],
+      notes: "النشرة تمنع الاستخدام عند وجود قصور كُلوي للأطفال من 6 شهور إلى 11 سنة. في عمر 12 سنة يلزم مراجعة الجرعة عند القصور الكُلوي.",
+      references: ["usLevocetirizine"]
     }
   }
 ];

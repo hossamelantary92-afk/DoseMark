@@ -114,17 +114,19 @@ select{appearance:none;padding-inline-end:2rem;background-image:url("data:image/
 @media(max-width:360px){.strength-options{grid-template-columns:1fr}}
 fieldset{min-inline-size:0;margin:0;padding:0;border:0}
 .age-fields legend{padding:0}
-.age-control{display:grid;grid-template-columns:minmax(0,1fr) minmax(4.15rem,40%);align-items:stretch;
-  margin-top:.21rem;min-height:2.95rem;border:1px solid #b7d0c7;border-radius:.68rem;
+.age-control{display:grid;grid-template-columns:minmax(0,1fr) minmax(4.1rem,42%);align-items:center;
+  margin-top:.21rem;min-height:2.95rem;padding:0 .23rem;border:1px solid #b7d0c7;border-radius:.68rem;
   background:var(--soft);transition:border-color .15s,box-shadow .15s}
-.age-fields.wide .age-control{grid-template-columns:minmax(0,1fr) minmax(5rem,30%)}
+.age-fields.wide .age-control{grid-template-columns:minmax(0,1fr) minmax(5rem,32%)}
 .age-control:focus-within{border-color:var(--teal);box-shadow:0 0 0 2px var(--mint)}
-.age-control :is(input,select){width:100%;min-width:0;min-height:2.82rem;margin:0;
-  border:0;background-color:transparent;color:var(--ink);font-weight:400}
-.age-control input{border-radius:0 .62rem .62rem 0;padding:.41rem .58rem;font-variant-numeric:tabular-nums}
-.age-control select{border-inline-start:1px solid #b7d0c7;border-radius:.62rem 0 0 .62rem;
-  padding:.41rem .4rem .41rem 1.25rem;background-position:left .4rem center;background-size:.6rem}
-.age-control :is(input,select):focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
+.age-control :is(input,select){width:100%;min-width:0;margin:0;border:0;border-radius:.48rem;color:var(--ink);font-weight:500}
+.age-control input{min-height:2.7rem;padding:.41rem .35rem;background:transparent;
+  text-align:center;caret-color:var(--teal);font-variant-numeric:tabular-nums}
+.age-control select{min-height:2.42rem;padding:.35rem .44rem .35rem 1.2rem;
+  background-color:var(--mint);background-position:left .4rem center;background-size:.55rem;color:var(--teal)}
+.age-control :is(input,select):focus-visible{outline:none}
+.age-control input:focus-visible{background-color:#f7faf8}
+.age-control select:focus-visible{box-shadow:inset 0 0 0 1px var(--teal)}
 select[name="strength"]{direction:ltr;text-align:right;padding-right:.7rem;padding-left:2rem}
 .estimate,.category{background:var(--amber);color:var(--amber-ink);display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.5rem .75rem;border-radius:.7rem;margin:1rem 0;font-size:.9rem}
 .medicine-heading{margin-bottom:.85rem}
@@ -156,7 +158,7 @@ select[name="strength"]{direction:ltr;text-align:right;padding-right:.7rem;paddi
 .dose-equivalent bdi{color:var(--ink);font-weight:700}
 .dose-interval{width:fit-content;max-width:100%;margin:.53rem auto 0;padding-top:.39rem;
   border-top:1px solid #cddfd5;color:var(--teal);font-size:.9rem;line-height:1.4}
-.dose-interval strong{color:var(--teal)}
+.dose-interval p{font-weight:750;white-space:nowrap}
 .dose-interval>span{display:block;font-size:.75rem;color:var(--muted);margin-top:.08rem}
 .dose-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:.66rem 0 0}
 .dose-facts>div{min-width:0}

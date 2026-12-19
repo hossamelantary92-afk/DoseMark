@@ -407,7 +407,10 @@ function bindCalculator(rule, schedules) {
       <div class="dose-metrics">
         <div class="dose-volume" dir="ltr">${amount(volume)} <span>mL</span></div>
         <p class="dose-equivalent">الجرعة الأساسية ${latin(format.format(result.mg) + " mg")}</p>
-        <p class="dose-interval">كل <strong>${latin(interval.join("-"))} ${interval.length > 1 ? "ساعات" : "ساعة"}</strong>${selectedRule.asNeeded ? "<span>عند الحاجة</span>" : ""}</p>
+        <div class="dose-interval">
+          <p>كل <bdi dir="ltr">${interval.join("-")}</bdi> ${interval.length > 1 ? "ساعات" : "ساعة"}</p>
+          ${selectedRule.asNeeded || selectedRule.timingNote ? `<span>${selectedRule.asNeeded ? "عند الحاجة" : selectedRule.timingNote}</span>` : ""}
+        </div>
       </div>
       <dl class="dose-facts">
         <div><dt>قاعدة الجرعة</dt><dd>${latin(basis)}</dd></div>
@@ -482,7 +485,7 @@ function savedDrugs() {
 
 function referencesPage() {
   main.innerHTML = `${pageHeading("المصادر", "مصادر توصيات بطاقات الأدوية.", "book")}
-    <div class="workspace"><section class="panel"><h2>جرعات الأطفال</h2>${sourceLinks(["paed", "sfda", "weight", "rchIbu", "usCoAmoxiclav", "usAugmentinES", "usCefixime", "usCefdinir", "usAzithro", "usCetirizine", "usLoratadine"])}</section>
+    <div class="workspace"><section class="panel"><h2>جرعات الأطفال</h2>${sourceLinks(["paed", "sfda", "weight", "rchIbu", "usCoAmoxiclav", "usAugmentinES", "usCefixime", "usCefdinir", "usAzithro", "usCetirizine", "usLoratadine", "cdcStrep", "usCephalexin", "usCefadroxil", "usClarithromycin", "usCefaclor", "usFexofenadine", "usLevocetirizine"])}</section>
     <section class="panel"><h2>الحمل والرضاعة</h2>${sourceLinks(["tgaPara", "tga", "panadol", "brufen", "fdaNsaid", "bumpsIbu", "lactPara", "lactIbu", "spsIbu"])}</section></div>`;
 }
 
