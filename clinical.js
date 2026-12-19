@@ -21,7 +21,14 @@ const medicines = [
     id: "paracetamol",
     ar: "باراسيتامول",
     en: "Paracetamol",
-    aliases: ["acetaminophen", "panadol", "fevadol", "tylenol", "calpol", "بنادول", "بانادول", "فيفادول", "أسيتامينوفين", "أدول"],
+    aliases: ["acetaminophen", "أسيتامينوفين"],
+    brands: [
+      { name: "Panadol", aliases: ["بنادول", "بانادول"] },
+      { name: "Fevadol", aliases: ["فيفادول"] },
+      { name: "Tylenol", aliases: [] },
+      { name: "Calpol", aliases: [] },
+      { name: "Adol", aliases: ["أدول"] }
+    ],
     pediatric: {
       form: "سائل فموي، مادة فعالة واحدة",
       activeIngredient: "Paracetamol",
@@ -39,6 +46,7 @@ const medicines = [
     },
     pregnancy: {
       category: "A",
+      categoryProduct: "Panadol Tablets",
       requiresWeek: false,
       sources: ["tgaPara", "panadol", "tga"],
       review() {
@@ -56,9 +64,15 @@ const medicines = [
     id: "ibuprofen",
     ar: "إيبوبروفين",
     en: "Ibuprofen",
-    aliases: ["brufen", "nurofen", "advil", "بروفين", "بروفن", "نوروفين", "ادفيل", "ايبوبروفن"],
+    aliases: ["ايبوبروفن"],
+    brands: [
+      { name: "Brufen", aliases: ["بروفين", "بروفن"] },
+      { name: "Nurofen", aliases: ["نوروفين"] },
+      { name: "Advil", aliases: ["ادفيل"] }
+    ],
     pregnancy: {
       category: "C",
+      categoryProduct: "Brufen",
       requiresWeek: true,
       sources: ["fdaNsaid", "bumpsIbu", "brufen", "tga"],
       review(week) {

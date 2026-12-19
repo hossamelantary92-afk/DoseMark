@@ -78,11 +78,22 @@ function drugRoute(med, route) {
   return `#${section}/${med.id}`;
 }
 
-function drugCard(med, route) {
+function matchedBrand(med, term) {
+  return (med.brands ?? []).find(brand => [brand.name, ...brand.aliases].some(name => normalized(name) === term));
+}
+
+function displayDrugName(med, brand, heading) {
+  return `<div class="drug-names">
+    <${heading} lang="en" dir="ltr">${brand?.name ?? med.en}</${heading}>
+    ${brand ? `<small lang="en" dir="ltr">${med.en}</small>` : ""}
+  </div>`;
+}
+
+function drugCard(med, route, brand) {
   return `<article class="drug-card">
     <a class="drug-open" href="${drugRoute(med, route)}">
       <span class="icon-tile">${icon("flask")}</span>
-      <strong lang="en" dir="ltr">${med.en}</strong>
+      ${displayDrugName(med, brand, "strong")}
     </a>
     ${saveButton(med)}
   </article>`;
@@ -110,7 +121,7 @@ function picker(route) {
     <h1>${title}</h1>
     <div class="search-input">${icon("search")}
       <label class="sr-only" for="drug-search">اسم الدواء أو المادة الفعالة</label>
-      <input id="drug-search" type="search" placeholder="اكتب اسم الدواء أو المادة الفعالة" autocomplete="off">
+      <input id="drug-search" type="search" placeholder="الاسم التجاري أو المادة الفعالة" autocomplete="off">
     </div>
   </section>
   <section aria-label="نتائج البحث"><div class="cards" id="matches" aria-live="polite"></div></section>`;
@@ -121,12 +132,20 @@ function picker(route) {
 
   function matches() {
     const term = normalized(search.value);
-    return drugs.filter(med => [med.ar, med.en, ...med.aliases].some(value => normalized(value).includes(term)));
+    const hits = [];
+    for (const med of drugs) {
+      const brand = matchedBrand(med, term);
+      const brandNames = (med.brands ?? []).flatMap(item => [item.name, ...item.aliases]);
+      if ([med.ar, med.en, ...med.aliases, ...brandNames].some(name => normalized(name).includes(term))) {
+        hits.push({ med, brand });
+      }
+    }
+    return hits.sort((a, b) => Number(Boolean(b.brand)) - Number(Boolean(a.brand)));
   }
 
   function showResults() {
     const list = matches();
-    results.innerHTML = list.length ? list.map(med => drugCard(med, route)).join("")
+    results.innerHTML = list.length ? list.map(({ med, brand }) => drugCard(med, route, brand)).join("")
       : '<p class="panel empty">الدواء مش موجود في القسم ده. جرّب اسم تاني أو المادة الفعالة.</p>';
   }
 
@@ -137,7 +156,7 @@ function picker(route) {
   search.addEventListener("keydown", event => {
     if (event.key !== "Enter") return;
     const list = matches();
-    if (list.length === 1) location.hash = drugRoute(list[0], route).slice(1);
+    if (list.length === 1) location.hash = drugRoute(list[0].med, route).slice(1);
   });
   showResults();
 }
@@ -147,15 +166,17 @@ function pageHeading(title, description, symbol) {
 }
 
 function medicineHeading(med, route) {
+  const brand = matchedBrand(med, normalized(screenQueries[route] ?? ""));
   return `<div class="medicine-heading">
     <a class="change-drug" href="#${route}" data-new-search="${route}">${icon("search")} دواء آخر</a>
-    <div class="panel-title"><h1 lang="en" dir="ltr">${med.en}</h1>${saveButton(med)}</div>
+    <div class="panel-title">${displayDrugName(med, brand, "h1")}${saveButton(med)}</div>
   </div>`;
 }
 
 const format = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2, useGrouping: false });
 const amount = value => `<bdi dir="ltr">${format.format(value)}</bdi>`;
 const latin = value => `<bdi dir="ltr" class="numeric-unit">${value}</bdi>`;
+const strengthText = ({ mg, ml }) => `${mg} mg / ${ml} mL`;
 
 function children(med) {
   if (!med) return picker("children");
@@ -172,7 +193,7 @@ function children(med) {
             <label>وزن مقاس (كجم)<input name="weight" inputmode="decimal" placeholder="لو متاح"></label>
             <label class="wide">التركيز على العبوة<select name="strength" dir="ltr" required>
               <option value="" dir="rtl">اختار التركيز</option>${rule.strengths.map((item, i) =>
-                `<option value="${i}" dir="ltr">⁦${item.mg} mg / ${item.ml} mL⁩</option>`).join("")}
+                `<option value="${i}" dir="ltr">⁦${strengthText(item)}⁩</option>`).join("")}
             </select></label>
           </div>
           <div id="estimate" class="estimate" aria-live="polite" hidden></div>
@@ -250,7 +271,8 @@ function bindCalculator(rule) {
     }
     const result = pediatricDose(rule, weight, strength);
     const mode = training ? "تقديري · للتدريب فقط" : "بالوزن المقاس";
-    present(`<span class="pill ${training ? "training" : ""}">${mode}</span>
+    present(`<div class="dose-summary"><span class="pill ${training ? "training" : ""}">${mode}</span>
+      <span>تركيز العبوة ${latin(strengthText(strength))}</span></div>
       <div class="result-metrics"><div><b>${amount(result.mg)}</b><small dir="ltr">mg</small></div><div><b>${amount(result.ml)}</b><small dir="ltr">mL</small></div></div>
       <p class="result-note">لكل جرعة · وزن ${amount(weight)} كجم</p>
       <dl class="detail-list"><div><dt>التكرار</dt><dd>كل ${latin(rule.intervalHours.join("–"))} ساعات عند الحاجة</dd></div>
@@ -273,7 +295,7 @@ function pregnancyCard(med) {
     </div>
     <div class="category"><span>التصنيف الأسترالي <bdi dir="ltr">(TGA)</bdi></span><strong>${record.category}</strong></div>
     <details class="sources"><summary>التفاصيل</summary>
-      <p class="result-note">التصنيف للمنتج الفموي الوارد في النشرة.</p>
+      <p class="result-note">التصنيف من نشرة <bdi lang="en" dir="ltr">${record.categoryProduct}</bdi> الفموي.</p>
       ${sourceLinks(record.sources)}
     </details>
   </section>`;
