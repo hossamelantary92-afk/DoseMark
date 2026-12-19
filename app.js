@@ -11,6 +11,7 @@ const navigation = [
   ["saved", "المحفوظات", "bookmark"]
 ];
 const shapes = {
+  calendar: '<rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M8 4v3m8-3v3M4 10h16m-11 4h2m3 0h2"/>',
   search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/>',
   calculator: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8m-8 5h2m4 0h2m-8 4h2m4 0h2"/>',
   shield: '<path d="M12 22s8-3 8-10V5l-8-3-8 3v7c0 7 8 10 8 10Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
@@ -316,8 +317,8 @@ function children(med, mode) {
           ${rule.indication || rule.regimens?.some(item => item.indication) ? `<p class="calculator-indication" id="calculator-indication" aria-live="polite"${rule.indication ? "" : " hidden"}>${rule.indication ?? ""}</p>` : ""}
           <div class="form-grid">
             ${intravenous ? "" : sachets ? strengthPicker(rule.strengths, "العبوة", "اختار العبوة") : strengthPicker(rule.strengths)}
-            <fieldset class="age-fields${ageOnly ? " wide" : ""}"><legend>العمر</legend><div class="age-control">
-              <input name="age" aria-label="العمر" inputmode="numeric" placeholder="مثال 4">
+            <fieldset class="age-fields${ageOnly ? " wide" : ""}"><legend><span class="age-label">${icon("calendar")} العمر</span></legend><div class="age-control">
+              <input name="age" aria-label="العمر" inputmode="numeric" enterkeyhint="done" placeholder="مثال 4">
               <select name="ageUnit" aria-label="وحدة العمر"><option value="years">سنة</option><option value="months">شهر</option></select>
             </div></fieldset>
             ${ageOnly ? "" : `<label>وزن مقاس (كجم)<input name="weight" inputmode="decimal" placeholder="${rectal ? "الوزن المقاس" : "اختياري"}"></label>`}
@@ -385,6 +386,12 @@ function bindCalculator(rule, schedules) {
       }).join("") : "راجع نطاق العمر والوزن في نشرة العبوة.";
     }
     const schedule = chosenSchedule();
+    if (indication) {
+      const index = fields.strength?.value;
+      const strengthRule = index ? rule.regimens?.find(item => item.strengthIndexes?.includes(Number(index))) : undefined;
+      indication.textContent = schedule?.indication ?? strengthRule?.indication ?? rule.indication ?? "";
+      indication.hidden = !indication.textContent;
+    }
     const minAge = schedule?.minAgeMonths ?? rule.minAgeMonths;
     const maxAge = schedule?.maxAgeMonths ?? rule.maxAgeMonths;
     const canEstimate = !labeledSuppositories && fields.weight && age >= minAge && age <= maxAge;
@@ -411,14 +418,7 @@ function bindCalculator(rule, schedules) {
     }
   }
 
-  bindStrengthPicker(form, index => {
-    if (indication && !rule.indication) {
-      const selectedRule = rule.regimens.find(item => item.strengthIndexes?.includes(index));
-      indication.textContent = selectedRule?.indication ?? "";
-      indication.hidden = !indication.textContent;
-    }
-    refresh();
-  });
+  bindStrengthPicker(form, refresh);
 
   if (strengthGuide) refresh();
   form.addEventListener("input", refresh);
@@ -520,8 +520,7 @@ function bindCalculator(rule, schedules) {
     const unitLabel = calculation.unitLabel === "mL" ? "مل" : calculation.unitLabel;
     const components = selectedRule.doseComponents?.map(({ name, fraction }) =>
       latin(`${formatSpan(calculation.doses.map(dose => dose.mg * fraction))} mg ${name}`)).join(" + ");
-    present(`${selectedRule.indication ? `<p class="dose-indication">${selectedRule.indication}</p>` : ""}
-      ${intravenous && usesEstimatedWeight ? '<p class="dose-verify-weight">أكّد الوزن المقاس قبل الإعطاء الوريدي.</p>' : ""}
+    present(`${intravenous && usesEstimatedWeight ? '<p class="dose-verify-weight">أكّد الوزن المقاس قبل الإعطاء الوريدي.</p>' : ""}
       <div class="dose-metrics">
         <div class="dose-line">
           <div class="dose-volume${range ? " dose-volume-range" : ""}"><bdi dir="ltr">${formatSpan(quantities)}</bdi> <span>${unitLabel}</span></div>
