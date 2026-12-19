@@ -339,9 +339,17 @@ function bindCalculator(rule, schedules) {
     return Number.isInteger(value) ? value * (fields.ageUnit.value === "years" ? 12 : 1) : NaN;
   }
 
+  function chosenSchedule() {
+    const value = fields.schedule?.value;
+    return value ? schedules[Number(value)] : undefined;
+  }
+
   function refresh() {
     const age = ageMonths();
-    const canEstimate = !rule.doseBands && age >= rule.minAgeMonths && age <= rule.maxAgeMonths;
+    const schedule = chosenSchedule();
+    const minAge = schedule?.minAgeMonths ?? rule.minAgeMonths;
+    const maxAge = schedule?.maxAgeMonths ?? rule.maxAgeMonths;
+    const canEstimate = !rule.doseBands && age >= minAge && age <= maxAge;
     const value = canEstimate ? estimatedWeight(age) : null;
     estimate.hidden = value === null || Boolean(fields.weight?.value.trim());
     estimate.innerHTML = estimate.hidden ? "" : `<span>وزن تقديري</span><strong>${amount(value)} كجم</strong>`;
@@ -388,7 +396,7 @@ function bindCalculator(rule, schedules) {
       return;
     }
     const strengthRule = rule.regimens?.find(item => item.strengthIndexes?.includes(Number(index)));
-    const schedule = fields.schedule?.value ? schedules[Number(fields.schedule.value)] : undefined;
+    const schedule = chosenSchedule();
     if (fields.schedule && !schedule) {
       fields.schedule.focus();
       return;
@@ -528,7 +536,7 @@ function savedDrugs() {
 
 function referencesPage() {
   main.innerHTML = `${pageHeading("المصادر", "مصادر توصيات بطاقات الأدوية.", "book")}
-    <div class="workspace"><section class="panel"><h2>جرعات الأطفال</h2>${sourceLinks(["paed", "sfda", "weight", "rchIbu", "usCoAmoxiclav", "usAugmentinES", "usCefixime", "usCefdinir", "usAzithro", "usCetirizine", "usLoratadine", "cdcStrep", "usCephalexin", "usCefadroxil", "usClarithromycin", "usCefaclor", "usFexofenadine", "usLevocetirizine", "edaSultamicillin", "pfizerSultamicillin", "edaCephradine", "hpraCephradine", "basgFenistil", "ukVoltarol", "cpsOndansetron", "usOndansetron", "usUnasynIV", "usCeftriaxone", "ukCefotaxime", "usCeftazidime", "egCefoperazone", "edaDomperidone", "sfdaDomperidone", "cortiplexManufacturer"])}</section>
+    <div class="workspace"><section class="panel"><h2>جرعات الأطفال</h2>${sourceLinks(["paed", "sfda", "weight", "rchIbu", "usCoAmoxiclav", "usAugmentinES", "usCefixime", "usCefdinir", "usAzithro", "usCetirizine", "usLoratadine", "cdcStrep", "usCephalexin", "usCefadroxil", "usClarithromycin", "usCefaclor", "usFexofenadine", "usLevocetirizine", "edaSultamicillin", "pfizerSultamicillin", "edaCephradine", "hpraCephradine", "basgFenistil", "ukVoltarol", "cpsOndansetron", "usOndansetron", "usUnasynIV", "usCeftriaxone", "ukCefotaxime", "usCeftazidime", "egCefoperazone", "edaDomperidone", "sfdaDomperidone", "cortiplexManufacturer", "ucsfAmoxicillinAOM", "usAmoxicillinSusp", "whoORS", "msfORS", "whoZinc", "whoZincStrength"])}</section>
     <section class="panel"><h2>الحمل والرضاعة</h2>${sourceLinks(["tgaPara", "tga", "panadol", "brufen", "fdaNsaid", "bumpsIbu", "lactPara", "lactIbu", "spsIbu"])}</section></div>`;
 }
 

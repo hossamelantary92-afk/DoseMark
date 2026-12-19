@@ -43,7 +43,13 @@ const references = {
   egCefoperazone: { title: "Pfizer (مصر) • Cefobid IV", url: "https://labeling.pfizer.com/ShowLabeling.aspx?id=16667" },
   edaDomperidone: { title: "الهيئة المصرية للدواء • Domperidone", url: "https://edaegypt.gov.eg/media/fb2lvndl/egyptian-national-drug-formulary_git-medicati.pdf#page=36" },
   sfdaDomperidone: { title: "الهيئة السعودية للغذاء والدواء • Motilium", url: "https://www.sfda.gov.sa/sites/default/files/2025-04/Motilium%20DHPC.pdf" },
-  cortiplexManufacturer: { title: "Global Napi • Cortiplex B6 Paediatric", url: "https://www.cphi-online.com/product/cortiplex-b6-paediatric/" }
+  cortiplexManufacturer: { title: "Global Napi • Cortiplex B6 Paediatric", url: "https://www.cphi-online.com/product/cortiplex-b6-paediatric/" },
+  ucsfAmoxicillinAOM: { title: "UCSF • Amoxicillin لالتهاب الأذن الوسطى", url: "https://idmp.ucsf.edu/content/acute-otitis-media" },
+  usAmoxicillinSusp: { title: "DailyMed • تركيزات Amoxicillin المعلّق", url: "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=ec7dd735-dc92-3d29-e053-2a95a90af549&type=display" },
+  whoORS: { title: "WHO • الإماهة الفموية في المنزل (Plan A)", url: "https://cdn.who.int/media/docs/default-source/mca-documents/child/imci-integrated-management-of-childhood-illness/imci-in-service-training/imci-chart-booklet.pdf#page=23" },
+  msfORS: { title: "MSF • تحضير أملاح الإماهة الفموية", url: "https://medicalguidelines.msf.org/en/viewport/EssDr/english/oral-rehydration-salts-ors-16684387.html" },
+  whoZinc: { title: "WHO 2024 • الزنك مع الإسهال", url: "https://iris.who.int/bitstream/handle/10665/380059/9789240103412-eng.pdf#page=13" },
+  whoZincStrength: { title: "WHO Prequalification • تركيز الزنك العنصري على العبوة", url: "https://extranet.who.int/prequal/sites/default/files/whopar_files/DI010part4v2.pdf" }
 };
 
 const medicines = [
@@ -668,6 +674,93 @@ const medicines = [
         note: "لحساب الجرعة يلزم الرجوع لنشرة المنتج المعتمدة اللي تحدد الجرعة حسب عمر الطفل والاستعمال."
       },
       references: ["cortiplexManufacturer"]
+    }
+  },
+  {
+    id: "amoxicillin",
+    ar: "أموكسيسيلين",
+    en: "Amoxicillin",
+    aliases: ["Amoxycillin", "اموكسيلين", "اموكسيللين"],
+    brands: [{ name: "Amoxil", aliases: ["أموكسيل", "اموكسيل"] }],
+    pediatric: {
+      indication: "Amoxicillin · معلّق فموي",
+      strengths: [{ mg: 125, ml: 5 }, { mg: 200, ml: 5 }, { mg: 250, ml: 5 }, { mg: 400, ml: 5 }],
+      minAgeMonths: 6,
+      maxAgeMonths: 155,
+      regimenLabel: "الحالة في الوصفة",
+      regimens: [
+        {
+          label: "التهاب الأذن الوسطى الحاد",
+          indication: "التهاب الأذن الوسطى الحاد · عند وصف مضاد حيوي",
+          mgPerKgPerDay: 90,
+          maxMgPerDay: 2000,
+          dosesPerDay: 2,
+          intervalHours: [12],
+          notes: "المدة حسب العمر والشدة في مرجع UCSF. استعمال Amoxicillin خلال 30 يوم أو وجود التهاب ملتحمة صديدي قد يغيّر اختيار العلاج.",
+          references: ["ucsfAmoxicillinAOM", "usAmoxicillinSusp"]
+        },
+        {
+          label: "التهاب الحلق العقدي المؤكّد · مرة يوميًا",
+          indication: "التهاب الحلق العقدي المؤكّد",
+          minAgeMonths: 36,
+          mgPerKgPerDay: 50,
+          maxMgPerDay: 1000,
+          dosesPerDay: 1,
+          intervalHours: [24],
+          timingNote: "لمدة 10 أيام",
+          references: ["cdcStrep", "usAmoxicillinSusp"]
+        },
+        {
+          label: "التهاب الحلق العقدي المؤكّد · مرتين يوميًا",
+          indication: "التهاب الحلق العقدي المؤكّد",
+          minAgeMonths: 36,
+          mgPerKgPerDay: 50,
+          maxMgPerDay: 1000,
+          dosesPerDay: 2,
+          intervalHours: [12],
+          timingNote: "لمدة 10 أيام",
+          references: ["cdcStrep", "usAmoxicillinSusp"]
+        }
+      ]
+    }
+  },
+  {
+    id: "oral-rehydration-salts",
+    ar: "أملاح الإماهة الفموية",
+    en: "Oral Rehydration Salts (ORS)",
+    aliases: ["oral rehydration solution", "أملاح الإماهة", "محلول الجفاف", "أملاح الجفاف", "أملاح معالجة الجفاف"],
+    brands: [],
+    pediatric: {
+      reference: {
+        title: "تعويض السوائل في المنزل",
+        facts: [
+          ["الحالة", "إسهال عند طفل من عمر شهرين إلى أقل من 10 سنين، من غير علامات جفاف."],
+          ["تحضير الكيس", "دوّب الكيس بالكامل في كمية الميه المكتوبة على العبوة. حجم الميه بيختلف حسب المنتج."],
+          ["أقل من سنتين", '<bdi dir="ltr">50–100 mL</bdi> بعد كل مرة إسهال.'],
+          ["من سنتين", '<bdi dir="ltr">100–200 mL</bdi> بعد كل مرة إسهال.']
+        ],
+        note: "يتقدّم على رشفات صغيرة ومتكررة، مع استمرار الرضاعة. عدم القدرة على الشرب، الخمول الملحوظ أو وجود دم في البراز يستلزم تقييم طبي عاجل."
+      },
+      references: ["whoORS", "msfORS"]
+    }
+  },
+  {
+    id: "zinc",
+    ar: "الزنك",
+    en: "Zinc",
+    aliases: ["زنك", "زنك عنصري", "Zinc sulfate", "elemental zinc"],
+    brands: [],
+    pediatric: {
+      indication: "زنك عنصري مع ORS في الإسهال المائي الحاد · WHO 2024",
+      strengths: [{ mg: 10, ml: 5 }],
+      minAgeMonths: 6,
+      maxAgeMonths: 119,
+      dosesPerDay: 1,
+      intervalHours: [24],
+      timingNote: "لمدة تصل إلى 14 يوم",
+      doseBands: [{ maxAgeMonths: 119, mg: 5, maxMgPerDay: 5 }],
+      notes: "اختار التركيز حسب كمية الزنك العنصري المكتوبة على العبوة، لأن وزن ملح الزنك مختلف. ده حساب توصية WHO 2024؛ الجرعة ممكن تختلف في النشرات أو البروتوكولات المحلية.",
+      references: ["whoZinc", "whoZincStrength"]
     }
   }
 ];
