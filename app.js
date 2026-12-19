@@ -357,6 +357,11 @@ function children(med, mode) {
                 `<option value="${index}">${item.label}</option>`).join("")}
             </select></label>` : ""}
           </div>
+          ${rule.strengthGuide ? `<div class="suppository-guide">
+            <strong>اختيار التركيز</strong>
+            <div id="suppository-guide-options" aria-live="polite"></div>
+            <small>اختار نفس المنتج المكتوب على العبوة. الحساب يحتاج وزن مقاس.</small>
+          </div>` : ""}
           <div id="estimate" class="estimate" aria-live="polite" hidden></div>
           <button type="submit" class="primary-button">احسب</button>
         </form>
@@ -398,6 +403,7 @@ function bindCalculator(rule, schedules) {
   const strengthTrigger = form.querySelector(".strength-trigger");
   const labeledSuppositories = rule.doseUnit === "labeledSuppositories";
   const indication = form.querySelector("#calculator-indication");
+  const strengthGuide = form.querySelector("#suppository-guide-options");
 
   function ageMonths() {
     const value = readNumber(fields.age.value);
@@ -411,6 +417,16 @@ function bindCalculator(rule, schedules) {
 
   function refresh() {
     const age = ageMonths();
+    if (strengthGuide) {
+      const weight = readNumber(fields.weight.value);
+      const guide = rule.strengths.filter(item => item.ageHint);
+      const candidates = guide.filter(item => age >= item.ageHint[0] && age <= item.ageHint[1]);
+      const rows = Number.isFinite(age) ? candidates : guide;
+      strengthGuide.innerHTML = rows.length ? rows.map(item => {
+        const match = labeledSuppositoryBand(item, age, weight);
+        return `<div><span>${latin(item.label)}</span><span>${match ? "متاح الحساب حسب البيانات" : item.guideLabel}</span></div>`;
+      }).join("") : "راجع نطاق العمر والوزن في نشرة العبوة.";
+    }
     const schedule = chosenSchedule();
     const minAge = schedule?.minAgeMonths ?? rule.minAgeMonths;
     const maxAge = schedule?.maxAgeMonths ?? rule.maxAgeMonths;
@@ -450,6 +466,7 @@ function bindCalculator(rule, schedules) {
     refresh();
   });
 
+  if (strengthGuide) refresh();
   form.addEventListener("input", refresh);
   form.addEventListener("submit", event => {
     event.preventDefault();
@@ -504,10 +521,14 @@ function bindCalculator(rule, schedules) {
     if (labeledSuppositories) {
       const band = labeledSuppositoryBand(strength, age, weight);
       if (!band) {
-        present(alertBox("warning", "العمر والوزن خارج نطاق التركيز", "راجع تركيز العبوة ونشرة المستحضر."));
+        const matchesAge = strength.ageHint && age >= strength.ageHint[0] && age <= strength.ageHint[1];
+        present(alertBox("warning", matchesAge ? "راجع الجرعة حسب الوزن" : "راجع اختيار التركيز",
+          matchesAge ? "التركيز ظاهر في دليل الاختيار، والجرعة للوزن المدخل تحتاج الرجوع للنشرة." : "طابق العمر والوزن وتركيز العبوة مع نشرة المستحضر."),
+          sourceLinks(strength.references), { strength });
         return;
       }
       selectedRule.maxDoses = band.maxDoses;
+      selectedRule.quantity = band.quantity;
       selectedRule.intervalHours = band.interval;
       selectedRule.references = strength.references;
     }
@@ -535,7 +556,7 @@ function bindCalculator(rule, schedules) {
     const interval = selectedRule.intervalHours;
     const frequency = selectedRule.frequencyLabel ?? `كل <bdi dir="ltr">${interval.join("-")}</bdi> ${interval.length > 1 ? "ساعات" : "ساعة"}`;
     const dailyMg = formatSpan(calculation.doses.map(dose => dose.dailyMg));
-    const cap = `${latin(dailyMg + " mg")} ${count > 2 ? `· ${amount(count)} جرعات` : ""}`;
+    const cap = `${latin(dailyMg + " mg")} ${count > 2 ? `· ${labeledSuppositories ? "حتى " : ""}${amount(count)} جرعات` : ""}`;
     const lastLabel = intravenous ? "الإجمالي اليومي" : selectedRule.singleDose ? "الحد للجرعة الواحدة"
       : range || selectedRule.mgPerKgPerDay ? "الإجمالي اليومي" : "الحد اليومي";
     const lastValue = selectedRule.singleDose ? latin(`${selectedRule.maxMgPerDose} mg`)
@@ -632,7 +653,7 @@ function savedDrugs() {
 
 function referencesPage() {
   main.innerHTML = `${pageHeading("المصادر", "مصادر توصيات بطاقات الأدوية.", "book")}
-    <div class="workspace"><section class="panel"><h2>جرعات الأطفال</h2>${sourceLinks(["paed", "sfda", "weight", "rchIbu", "usCoAmoxiclav", "usAugmentinES", "usCefixime", "usCefdinir", "usAzithro", "usCetirizine", "usLoratadine", "cdcStrep", "usCephalexin", "usCefadroxil", "usClarithromycin", "usCefaclor", "usFexofenadine", "usLevocetirizine", "edaSultamicillin", "pfizerSultamicillin", "edaCephradine", "hpraCephradine", "basgFenistil", "ukVoltarol", "ukAlvedonSuppositories", "frEfferalgan80", "frEfferalgan150", "frEfferalgan300", "ieNurofenSuppositories", "deNurofenSuppositories", "cpsOndansetron", "usOndansetron", "usUnasynIV", "usCeftriaxone", "ukCefotaxime", "usCeftazidime", "egCefoperazone", "edaDomperidone", "sfdaDomperidone", "cortiplexManufacturer", "ucsfAmoxicillinAOM", "usAmoxicillinSusp", "whoORS", "msfORS", "whoZinc", "whoZincStrength", "emcMovicolChild", "ansmForlax4", "ansmForlax10", "emcVentolin", "nhsSpacer", "nhsAsthma"])}</section>
+    <div class="workspace"><section class="panel"><h2>جرعات الأطفال</h2>${sourceLinks(["paed", "sfda", "weight", "rchIbu", "usCoAmoxiclav", "usAugmentinES", "usCefixime", "usCefdinir", "usAzithro", "usCetirizine", "usLoratadine", "cdcStrep", "usCephalexin", "usCefadroxil", "usClarithromycin", "usCefaclor", "usFexofenadine", "usLevocetirizine", "edaSultamicillin", "pfizerSultamicillin", "edaCephradine", "hpraCephradine", "basgFenistil", "ukVoltarol", "ukAlvedonSuppositories", "saAdolSuppositories", "frDoliprane100", "frDoliprane200", "frEfferalgan80", "frEfferalgan150", "frEfferalgan300", "ieNurofenSuppositories", "deNurofenSuppositories", "cpsOndansetron", "usOndansetron", "usUnasynIV", "usCeftriaxone", "ukCefotaxime", "usCeftazidime", "egCefoperazone", "edaDomperidone", "sfdaDomperidone", "cortiplexManufacturer", "ucsfAmoxicillinAOM", "usAmoxicillinSusp", "whoORS", "msfORS", "whoZinc", "whoZincStrength", "emcMovicolChild", "ansmForlax4", "ansmForlax10", "emcVentolin", "nhsSpacer", "nhsAsthma"])}</section>
     <section class="panel"><h2>الحمل والرضاعة</h2>${sourceLinks(["tga", ...new Set(medicines.flatMap(med => [...(med.pregnancy?.sources ?? []), ...(med.lactation?.sources ?? [])]).filter(id => id !== "tga"))])}</section></div>`;
 }
 

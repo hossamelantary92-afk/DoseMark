@@ -121,6 +121,9 @@ const references = {
   frEfferalgan80: { title: "النشرة الفرنسية • Efferalgan 80 mg", url: "https://base-donnees-publique.medicaments.gouv.fr/medicament/60298455/extrait" },
   frEfferalgan150: { title: "النشرة الفرنسية • Efferalgan 150 mg", url: "https://base-donnees-publique.medicaments.gouv.fr/medicament/64675665/extrait" },
   frEfferalgan300: { title: "النشرة الفرنسية • Efferalgan 300 mg", url: "https://base-donnees-publique.medicaments.gouv.fr/medicament/61128406/extrait" },
+  saAdolSuppositories: { title: "نشرة أدول • وصفتي", url: "https://wasfaty.sa/wp-content/uploads/2023/02/1904221960_ADOL_PIL_AR.pdf" },
+  frDoliprane100: { title: "النشرة الفرنسية • Doliprane 100 mg", url: "https://base-donnees-publique.medicaments.gouv.fr/medicament/66057393/extrait" },
+  frDoliprane200: { title: "النشرة الفرنسية • Doliprane 200 mg", url: "https://base-donnees-publique.medicaments.gouv.fr/medicament/64361369/extrait" },
   ukAlvedonSuppositories: { title: "UK SmPC • تحاميل Alvedon 60 و125 و250 mg", url: "https://www.medicines.org.uk/emc/product/100694/smpc" },
   ieNurofenSuppositories: { title: "HPRA أيرلندا • تحاميل Nurofen 60 mg", url: "https://assets.hpra.ie/products/Human/23658/Licence_PA0979-032-007_15012025103121.pdf" },
   deNurofenSuppositories: { title: "النشرة الألمانية • تحاميل Nurofen Junior 125 mg", url: "https://fachinformation.srz.de/pdf/reckittbenckiser/nurofenjunior125mgz%C3%A4pfchen.pdf" },
@@ -177,10 +180,24 @@ const medicines = [
         indication: "حرارة أو ألم · باراسيتامول تحاميل",
         doseUnit: "labeledSuppositories",
         minAgeMonths: 3,
-        maxAgeMonths: 119,
+        maxAgeMonths: 155,
         asNeeded: true,
-        notes: "الجرعة تخص Efferalgan بالتركيز المختار. تجنّب الجمع مع أي مستحضر آخر فيه باراسيتامول. في حالات الجفاف أو سوء التغذية أو مشاكل الكبد أو الكُلى، راجع النشرة قبل الاستخدام.",
+        notes: "طابق اسم المستحضر والتركيز مع العبوة. تجنّب الجمع مع أي مستحضر آخر فيه باراسيتامول. في حالات الجفاف أو سوء التغذية أو مشاكل الكبد أو الكُلى، راجع النشرة قبل الاستخدام.",
+        strengthGuide: true,
         strengths: [
+          { mg: 125, label: "Adol 125 mg", ageHint: [12, 71], guideLabel: "من سنة إلى 5 سنين", references: ["saAdolSuppositories"], labeledBands: [
+            { minAge: 12, maxAge: 23, minWeight: 10, maxWeight: 10, maxDoses: 4, interval: [4, 6] },
+            { minAge: 13, maxAge: 71, minWeight: 20, maxWeight: 20, quantity: 2, maxDoses: 4, interval: [4, 6] }
+          ] },
+          { mg: 250, label: "Adol 250 mg", ageHint: [72, 155], guideLabel: "من 6 إلى 12 سنة", references: ["saAdolSuppositories"], labeledBands: [
+            { minAge: 72, maxAge: 119, minWeight: 20, maxWeight: 30, maxDoses: 4, interval: [4, 6] }
+          ] },
+          { mg: 100, label: "Doliprane 100 mg", ageHint: [3, 9], guideLabel: "5–8 كجم للتحميلة الكاملة", references: ["frDoliprane100"], labeledBands: [
+            { minAge: 3, maxAge: 9, minWeight: 5, maxWeight: 8, maxDoses: 4, interval: [6] }
+          ] },
+          { mg: 200, label: "Doliprane 200 mg", ageHint: [24, 71], guideLabel: "12–16 كجم", references: ["frDoliprane200"], labeledBands: [
+            { minAge: 24, maxAge: 71, minWeight: 12, maxWeight: 16, maxDoses: 4, interval: [6] }
+          ] },
           { mg: 80, label: "Efferalgan 80 mg", references: ["frEfferalgan80"], labeledBands: [
             { minAge: 3, maxAge: 4, minWeight: 4, maxWeight: 6, maxDoses: 4, interval: [6] }
           ] },
@@ -2025,7 +2042,9 @@ function pediatricDoseDisplay(rule, age, weight, strength) {
   const step = rule.weightStepKg;
   const dosingWeight = step ? Math.floor(weight / step) * step : weight;
   if (rule.doseUnit === "labeledSuppositories") {
-    return { doses: [{ quantity: 1, mg: strength.mg, dailyMg: strength.mg * rule.maxDoses }], unitLabel: "تحميلة" };
+    const quantity = rule.quantity ?? 1;
+    const mg = quantity * strength.mg;
+    return { doses: [{ quantity, mg, dailyMg: mg * rule.maxDoses }], unitLabel: "تحميلة" };
   }
 
   const calculation = pediatricDoseOptions(rule, age, dosingWeight, strength);

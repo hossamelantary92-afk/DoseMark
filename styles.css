@@ -264,3 +264,8 @@ select[name="strength"]{direction:ltr;text-align:right;padding-right:.7rem;paddi
 
 .dose-form-options{display:flex;gap:.5rem;align-items:center}
 .dose-form-options [aria-current="page"]{background:var(--teal);color:white}
+
+.suppository-guide{margin-block:1rem;padding:.65rem .85rem;border:1px solid var(--line);border-radius:.72rem;background:var(--soft);font-size:.86rem}
+.suppository-guide strong{display:block;margin-block-end:.35rem}
+.suppository-guide small{display:block;margin-block-start:.35rem;color:var(--muted)}
+#suppository-guide-options>div{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.15rem .75rem;padding-block:.15rem}
