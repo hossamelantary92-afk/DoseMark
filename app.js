@@ -174,6 +174,7 @@ function medicineHeading(med, route) {
 }
 
 const format = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2, useGrouping: false });
+const detailFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 3, useGrouping: false });
 const amount = value => `<bdi dir="ltr">${format.format(value)}</bdi>`;
 const latin = value => `<bdi dir="ltr" class="numeric-unit">${value}</bdi>`;
 const strengthText = ({ mg, ml }) => `${mg} mg / ${ml} mL`;
@@ -272,22 +273,27 @@ function bindCalculator(rule) {
       return;
     }
     const result = pediatricDose(rule, weight, strength);
+    const volume = measurableVolume(result.ml, rule.volumeIncrementMl);
+    const rounded = volume < result.ml - Number.EPSILON * Math.max(1, result.ml);
+    const doseMg = rounded ? volume * (strength.mg / strength.ml) : result.mg;
     present(`<div class="dose-summary">
         <span>تركيز العبوة ${latin(strengthText(strength))}</span>
         <span class="pill ${usesEstimatedWeight ? "estimate-pill" : ""}">وزن ${usesEstimatedWeight ? "تقديري" : "مقاس"} ${amount(weight)} كجم</span>
       </div>
       <div class="dose-metrics">
-        <div class="dose-volume" dir="ltr">${amount(result.ml)} <span>mL</span></div>
-        <p class="dose-equivalent">لكل جرعة <span aria-hidden="true">·</span> ${latin(format.format(result.mg) + " mg")}
-          <span aria-hidden="true">·</span> ${latin(format.format(rule.mgPerKg) + " mg/kg/dose")}</p>
+        <div class="dose-volume" dir="ltr">${amount(volume)} <span>mL</span></div>
+        <p class="dose-equivalent">لكل جرعة <span aria-hidden="true">·</span> ${latin(format.format(doseMg) + " mg")}</p>
+        ${rounded ? '<p class="dose-rounding">مقرّبة للقياس</p>' : ""}
       </div>
       <div class="dose-schedule">
-        <p><strong>كل ${latin(rule.intervalHours.join("–"))} ساعات</strong> عند الحاجة</p>
-        <p class="dose-limit"><span>حد 24 ساعة</span>
-          <strong>${latin(format.format(rule.maxMgPerKgPerDay) + " mg/kg/day")}</strong>
-          <span>${amount(rule.maxDoses)} جرعات <span aria-hidden="true">·</span> ${latin(format.format(result.dailyMg) + " mg")}</span>
-        </p>
-      </div>`, `<p class="result-note">${rule.form} · ${rule.indications.join(" أو ")}.</p>
+        <p class="dose-interval">كل <strong>${latin(rule.intervalHours.join("–"))} ساعات</strong> عند الحاجة</p>
+        <dl class="dose-facts">
+          <div><dt>قاعدة الجرعة</dt><dd>${latin(format.format(rule.mgPerKg) + " mg/kg/dose")}</dd></div>
+          <div><dt>الحد اليومي</dt><dd>${latin(format.format(rule.maxMgPerKgPerDay) + " mg/kg/day")}</dd>
+          <dd class="dose-cap">${amount(rule.maxDoses)} جرعات · ${latin(format.format(result.dailyMg) + " mg")}</dd></div>
+        </dl>
+      </div>`, `${rounded ? `<p class="result-note">قبل التقريب ${latin(detailFormat.format(result.ml) + " mL")} · ${latin(format.format(result.mg) + " mg")}.</p>` : ""}
+      <p class="result-note">${rule.form} · ${rule.indications.join(" أو ")}.</p>
       ${usesEstimatedWeight ? '<p class="result-note">أكّد وزن الطفل المقاس قبل الصرف.</p>' : ""}
       <p class="result-note">أكّد التركيز وأداة القياس، وراجع أي دواء تاني فيه <bdi lang="en" dir="ltr">${rule.activeIngredient}</bdi>.</p>
       <p class="result-note">الوزن غير المعتاد أو وجود مشكلة في الكُلى أو الكبد يحتاج مراجعة فردية للجرعة.</p>

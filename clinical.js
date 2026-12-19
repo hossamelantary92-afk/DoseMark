@@ -32,6 +32,7 @@ const medicines = [
     pediatric: {
       form: "سائل فموي، مادة فعالة واحدة",
       activeIngredient: "Paracetamol",
+      volumeIncrementMl: 0.5,
       indications: ["حرارة", "ألم"],
       strengths: [{ mg: 120, ml: 5 }, { mg: 160, ml: 5 }, { mg: 250, ml: 5 }, { mg: 100, ml: 1 }],
       minAgeMonths: 24,
@@ -117,4 +118,16 @@ function pediatricDose(rule, weight, strength) {
     ml: mg / (strength.mg / strength.ml),
     dailyMg: Math.min(weight * rule.maxMgPerKgPerDay, rule.maxMgPerDay)
   };
+}
+
+function measurableVolume(ml, increment) {
+  if (!increment) return ml;
+  // Use a marked graduation without increasing the calculated dose.
+  const tolerance = Number.EPSILON * Math.max(1, ml);
+  const nearest = Math.round(ml / increment) * increment;
+  if (nearest > 0 && nearest <= ml + tolerance) return nearest;
+
+  // Preserve precision when rounding to the wider graduation would increase the dose.
+  const finer = Math.floor((ml + tolerance) * 10) / 10;
+  return finer > 0 ? finer : ml;
 }
