@@ -118,9 +118,6 @@ const references = {
   edaCephradine: { title: "الهيئة المصرية للدواء • Cephradine", url: "https://www.edaegypt.gov.eg/media/pihdjlxg/eda-antimicrobial-formulary-15january23__compressed.pdf#page=223" },
   hpraCephradine: { title: "HPRA (أيرلندا) • Velosef", url: "https://assets.hpra.ie/products/Human/12750/LicenseSPC_PA0002-014-004_17052010221704.pdf" },
   basgFenistil: { title: "BASG (النمسا) • Fenistil Oral Drops", url: "https://medikamente.basg.gv.at/documents/12147__DOTC_GEBR_INFO.pdf#page=4" },
-  frEfferalgan80: { title: "النشرة الفرنسية • Efferalgan 80 mg", url: "https://base-donnees-publique.medicaments.gouv.fr/medicament/60298455/extrait" },
-  frEfferalgan150: { title: "النشرة الفرنسية • Efferalgan 150 mg", url: "https://base-donnees-publique.medicaments.gouv.fr/medicament/64675665/extrait" },
-  frEfferalgan300: { title: "النشرة الفرنسية • Efferalgan 300 mg", url: "https://base-donnees-publique.medicaments.gouv.fr/medicament/61128406/extrait" },
   saAdolSuppositories: { title: "نشرة أدول • وصفتي", url: "https://wasfaty.sa/wp-content/uploads/2023/02/1904221960_ADOL_PIL_AR.pdf" },
   frDoliprane100: { title: "النشرة الفرنسية • Doliprane 100 mg", url: "https://base-donnees-publique.medicaments.gouv.fr/medicament/66057393/extrait" },
   frDoliprane200: { title: "النشرة الفرنسية • Doliprane 200 mg", url: "https://base-donnees-publique.medicaments.gouv.fr/medicament/64361369/extrait" },
@@ -166,7 +163,7 @@ const medicines = [
     groupOrder: 1,
     ar: "باراسيتامول",
     en: "Paracetamol",
-    aliases: ["acetaminophen", "أسيتامينوفين", "Alvedon", "Efferalgan", "باراسيتامول تحاميل", "باراسيتامول لبوس", "تحاميل خافض حرارة"],
+    aliases: ["acetaminophen", "أسيتامينوفين", "Alvedon", "باراسيتامول تحاميل", "باراسيتامول لبوس", "تحاميل خافض حرارة"],
     brands: [
       { name: "Panadol", aliases: ["بنادول", "بانادول"] },
       { name: "Fevadol", aliases: ["فيفادول"] },
@@ -197,15 +194,6 @@ const medicines = [
           ] },
           { mg: 200, label: "Doliprane 200 mg", ageHint: [24, 71], guideLabel: "12–16 كجم", references: ["frDoliprane200"], labeledBands: [
             { minAge: 24, maxAge: 71, minWeight: 12, maxWeight: 16, maxDoses: 4, interval: [6] }
-          ] },
-          { mg: 80, label: "Efferalgan 80 mg", references: ["frEfferalgan80"], labeledBands: [
-            { minAge: 3, maxAge: 4, minWeight: 4, maxWeight: 6, maxDoses: 4, interval: [6] }
-          ] },
-          { mg: 150, label: "Efferalgan 150 mg", references: ["frEfferalgan150"], labeledBands: [
-            { minAge: 6, maxAge: 24, minWeight: 8, maxWeight: 12, maxDoses: 4, interval: [6] }
-          ] },
-          { mg: 300, label: "Efferalgan 300 mg", references: ["frEfferalgan300"], labeledBands: [
-            { minAge: 48, maxAge: 119, minWeight: 15, maxWeight: 24, maxDoses: 4, interval: [6] }
           ] }
         ],
         references: ["ukAlvedonSuppositories"],
