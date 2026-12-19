@@ -137,9 +137,23 @@ const references = {
   whoZincStrength: { title: "WHO Prequalification • تركيز الزنك العنصري على العبوة", url: "https://extranet.who.int/prequal/sites/default/files/whopar_files/DI010part4v2.pdf" }
 };
 
+const therapeuticGroups = [
+  { id: "pain", label: "المسكنات وخافضات الحرارة" },
+  { id: "oral-antibiotics", label: "المضادات الحيوية الفموية" },
+  { id: "iv-antibiotics", label: "المضادات الحيوية الوريدية" },
+  { id: "allergy", label: "مضادات الحساسية" },
+  { id: "respiratory", label: "أدوية التنفّس والأنف" },
+  { id: "digestive", label: "الجهاز الهضمي والإماهة" },
+  { id: "skin", label: "الجلدية وحب الشباب" },
+  { id: "antifungals", label: "مضادات الفطريات" },
+  { id: "supplements", label: "الفيتامينات والمعادن" },
+  { id: "other", label: "مستحضرات أخرى" }
+];
+
 const medicines = [
   {
     id: "paracetamol",
+    group: "pain",
     ar: "باراسيتامول",
     en: "Paracetamol",
     aliases: ["acetaminophen", "أسيتامينوفين"],
@@ -186,6 +200,7 @@ const medicines = [
   },
   {
     id: "ibuprofen",
+    group: "pain",
     ar: "إيبوبروفين",
     en: "Ibuprofen",
     aliases: ["ايبوبروفن"],
@@ -235,6 +250,7 @@ const medicines = [
   },
   {
     id: "amoxicillin-clavulanate",
+    group: "oral-antibiotics",
     ar: "أموكسيسيلين كلافولانات",
     en: "Amoxicillin/Clavulanate",
     aliases: ["Co-amoxiclav", "Co Amoxiclav", "amoxicillin clavulanate"],
@@ -294,6 +310,7 @@ const medicines = [
   },
   {
     id: "cefixime",
+    group: "oral-antibiotics",
     ar: "سيفيكسيم",
     en: "Cefixime",
     aliases: [],
@@ -316,6 +333,7 @@ const medicines = [
   },
   {
     id: "cefdinir",
+    group: "oral-antibiotics",
     ar: "سيفدينير",
     en: "Cefdinir",
     aliases: ["سيفدنير"],
@@ -336,6 +354,7 @@ const medicines = [
   },
   {
     id: "azithromycin",
+    group: "oral-antibiotics",
     ar: "أزيثرومايسين",
     en: "Azithromycin",
     aliases: ["أزيثروميسين"],
@@ -372,6 +391,7 @@ const medicines = [
   },
   {
     id: "cetirizine",
+    group: "allergy",
     ar: "سيتيريزين",
     en: "Cetirizine",
     aliases: [],
@@ -410,6 +430,7 @@ const medicines = [
   },
   {
     id: "loratadine",
+    group: "allergy",
     ar: "لوراتادين",
     en: "Loratadine",
     aliases: [],
@@ -448,6 +469,7 @@ const medicines = [
   },
   {
     id: "cephalexin",
+    group: "oral-antibiotics",
     ar: "سيفالكسين",
     en: "Cephalexin",
     aliases: ["Cefalexin", "سيفاليكسين"],
@@ -485,6 +507,7 @@ const medicines = [
   },
   {
     id: "cefadroxil",
+    group: "oral-antibiotics",
     ar: "سيفادروكسيل",
     en: "Cefadroxil",
     aliases: [],
@@ -508,6 +531,7 @@ const medicines = [
   },
   {
     id: "clarithromycin",
+    group: "oral-antibiotics",
     ar: "كلاريثرومايسين",
     en: "Clarithromycin",
     aliases: ["كلاريثروميسين"],
@@ -531,6 +555,7 @@ const medicines = [
   },
   {
     id: "cefaclor",
+    group: "oral-antibiotics",
     ar: "سيفاكلور",
     en: "Cefaclor",
     aliases: ["سيفاكلر"],
@@ -550,6 +575,7 @@ const medicines = [
   },
   {
     id: "fexofenadine",
+    group: "allergy",
     ar: "فيكسوفينادين",
     en: "Fexofenadine",
     aliases: ["فيكسوفينادين هيدروكلورايد"],
@@ -591,6 +617,7 @@ const medicines = [
   },
   {
     id: "levocetirizine",
+    group: "allergy",
     ar: "ليفوسيتيريزين",
     en: "Levocetirizine",
     aliases: ["ليفوسيتريزين"],
@@ -614,6 +641,7 @@ const medicines = [
   },
   {
     id: "sultamicillin",
+    group: "oral-antibiotics",
     ar: "سولتاميسيلين",
     en: "Sultamicillin",
     aliases: ["سلطاميسيلين", "سولتاميسيللين"],
@@ -634,6 +662,7 @@ const medicines = [
   },
   {
     id: "cephradine",
+    group: "oral-antibiotics",
     ar: "سيفرادين",
     en: "Cephradine",
     aliases: ["Cefradine"],
@@ -657,6 +686,7 @@ const medicines = [
   },
   {
     id: "dimetindene",
+    group: "allergy",
     ar: "ديميتيندين",
     en: "Dimetindene",
     aliases: ["Dimethindene", "ديميثندين", "ديميتندين"],
@@ -679,6 +709,7 @@ const medicines = [
   },
   {
     id: "diclofenac",
+    group: "pain",
     ar: "ديكلوفيناك",
     en: "Diclofenac",
     aliases: ["Diclofenac Sodium", "ديكلوفيناك صوديوم"],
@@ -714,6 +745,7 @@ const medicines = [
   },
   {
     id: "ondansetron",
+    group: "digestive",
     ar: "أوندانسيترون",
     en: "Ondansetron",
     aliases: ["اوندانسيترون", "أوندانسترون"],
@@ -751,6 +783,7 @@ const medicines = [
   },
   {
     id: "ampicillin-sulbactam",
+    group: "iv-antibiotics",
     ar: "أمبيسيلين سولباكتام",
     en: "Ampicillin/Sulbactam",
     aliases: ["Ampicillin Sulbactam", "امبيسيلين سلباكتام"],
@@ -772,6 +805,7 @@ const medicines = [
   },
   {
     id: "ceftriaxone",
+    group: "iv-antibiotics",
     ar: "سيفترياكسون",
     en: "Ceftriaxone",
     aliases: ["سفترياكسون"],
@@ -793,6 +827,7 @@ const medicines = [
   },
   {
     id: "cefotaxime",
+    group: "iv-antibiotics",
     ar: "سيفوتاكسيم",
     en: "Cefotaxime",
     aliases: ["سيفوتاكسيم صوديوم"],
@@ -813,6 +848,7 @@ const medicines = [
   },
   {
     id: "ceftazidime",
+    group: "iv-antibiotics",
     ar: "سيفتازيديم",
     en: "Ceftazidime",
     aliases: ["سفتازيديم"],
@@ -835,6 +871,7 @@ const medicines = [
   },
   {
     id: "cefoperazone",
+    group: "iv-antibiotics",
     ar: "سيفوبيرازون",
     en: "Cefoperazone",
     aliases: ["سيفوبيرازون صوديوم"],
@@ -855,6 +892,7 @@ const medicines = [
   },
   {
     id: "domperidone",
+    group: "digestive",
     ar: "دومبيريدون",
     en: "Domperidone",
     aliases: ["دومبيريدون معلق"],
@@ -876,6 +914,7 @@ const medicines = [
   },
   {
     id: "cortiplex-b6",
+    group: "other",
     ar: "كورتيبلكس ب6",
     en: "Cortiplex B6 Paediatric",
     aliases: ["Cortiplex B6 Pediatric", "Cortiplex B6", "كورتيبليكس", "كورتيبلكس"],
@@ -894,6 +933,7 @@ const medicines = [
   },
   {
     id: "amoxicillin",
+    group: "oral-antibiotics",
     ar: "أموكسيسيلين",
     en: "Amoxicillin",
     aliases: ["Amoxycillin", "اموكسيلين", "اموكسيللين"],
@@ -959,6 +999,7 @@ const medicines = [
   },
   {
     id: "oral-rehydration-salts",
+    group: "digestive",
     ar: "أملاح الإماهة الفموية",
     en: "Oral Rehydration Salts (ORS)",
     aliases: ["oral rehydration solution", "أملاح الإماهة", "محلول الجفاف", "أملاح الجفاف", "أملاح معالجة الجفاف"],
@@ -979,6 +1020,7 @@ const medicines = [
   },
   {
     id: "zinc",
+    group: "digestive",
     ar: "الزنك",
     en: "Zinc",
     aliases: ["زنك", "زنك عنصري", "Zinc sulfate", "elemental zinc"],
@@ -998,6 +1040,7 @@ const medicines = [
   },
   {
     id: "macrogol",
+    group: "digestive",
     ar: "ماكروجول",
     en: "Macrogol (PEG)",
     aliases: ["Macrogol 3350", "Macrogol 4000", "Polyethylene glycol", "PEG 3350", "PEG 4000", "ماكروجول", "ماكروغول", "إمساك"],
@@ -1074,6 +1117,7 @@ const medicines = [
   },
   {
     id: "salbutamol",
+    group: "respiratory",
     ar: "سالبوتامول",
     en: "Salbutamol",
     aliases: ["Albuterol", "سالبوتامول", "سالبيوتامول", "Ventolin spacer", "asthma spacer", "بخاخ الربو", "سبيسر"],
@@ -1111,6 +1155,7 @@ const medicines = [
   },
   {
     id: "omeprazole",
+    group: "digestive",
     ar: "أوميبرازول",
     en: "Omeprazole",
     aliases: ["اوميبرازول","حرقة المعدة"],
@@ -1138,6 +1183,7 @@ const medicines = [
   },
   {
     id: "doxylamine",
+    group: "digestive",
     ar: "دوكسيلامين",
     en: "Doxylamine",
     aliases: ["دوكسيل أمين","غثيان الحمل","دوا غثيان الحمل"],
@@ -1165,6 +1211,7 @@ const medicines = [
   },
   {
     id: "naproxen",
+    group: "pain",
     ar: "نابروكسين",
     en: "Naproxen",
     aliases: [],
@@ -1185,6 +1232,7 @@ const medicines = [
   },
   {
     id: "diclofenac-gel",
+    group: "pain",
     ar: "ديكلوفيناك جل",
     en: "Diclofenac Gel",
     aliases: ["Voltaren Gel"],
@@ -1209,6 +1257,7 @@ const medicines = [
   },
   {
     id: "codeine",
+    group: "pain",
     ar: "كودايين",
     en: "Codeine",
     aliases: [],
@@ -1234,6 +1283,7 @@ const medicines = [
   },
   {
     id: "nitrofurantoin",
+    group: "oral-antibiotics",
     ar: "نيتروفورانتوين",
     en: "Nitrofurantoin",
     aliases: ["ماكروبيد"],
@@ -1259,6 +1309,7 @@ const medicines = [
   },
   {
     id: "doxycycline",
+    group: "oral-antibiotics",
     ar: "دوكسيسيكلين",
     en: "Doxycycline",
     aliases: ["فيبراميسين"],
@@ -1283,6 +1334,7 @@ const medicines = [
   },
   {
     id: "metronidazole",
+    group: "oral-antibiotics",
     ar: "ميترونيدازول",
     en: "Metronidazole",
     aliases: ["فلاجيل","مترونيدازول"],
@@ -1307,6 +1359,7 @@ const medicines = [
   },
   {
     id: "lactulose",
+    group: "digestive",
     ar: "لاكتولوز",
     en: "Lactulose",
     aliases: ["دوفالاك"],
@@ -1331,6 +1384,7 @@ const medicines = [
   },
   {
     id: "tretinoin-topical",
+    group: "skin",
     ar: "تريتينوين موضعي",
     en: "Tretinoin (Topical)",
     aliases: ["Acretin 0.025","Acretin 0.05"],
@@ -1355,6 +1409,7 @@ const medicines = [
   },
   {
     id: "adapalene",
+    group: "skin",
     ar: "أدابالين",
     en: "Adapalene",
     aliases: ["ديفرين","دفرين"],
@@ -1379,6 +1434,7 @@ const medicines = [
   },
   {
     id: "isotretinoin",
+    group: "skin",
     ar: "أيزوتريتينوين فموي",
     en: "Isotretinoin (Oral)",
     aliases: ["روأكتان","روأكيوتان","روكتان","ايزوتريتينوين"],
@@ -1404,6 +1460,7 @@ const medicines = [
   },
   {
     id: "azelaic-acid",
+    group: "skin",
     ar: "أزيليك أسيد",
     en: "Azelaic Acid",
     aliases: ["سكينورين","ازاليك اسيد"],
@@ -1428,6 +1485,7 @@ const medicines = [
   },
   {
     id: "hydrocortisone-topical",
+    group: "skin",
     ar: "هيدروكورتيزون",
     en: "Hydrocortisone 1% (Topical)",
     aliases: ["هيدروكورتيزون موضعي","ديرم ايد"],
@@ -1452,6 +1510,7 @@ const medicines = [
   },
   {
     id: "clotrimazole",
+    group: "antifungals",
     ar: "كلوتريمازول",
     en: "Clotrimazole",
     aliases: ["كانستين","كانستن"],
@@ -1476,6 +1535,7 @@ const medicines = [
   },
   {
     id: "fluconazole",
+    group: "antifungals",
     ar: "فلوكونازول",
     en: "Fluconazole",
     aliases: ["ديفلوكان"],
@@ -1500,6 +1560,7 @@ const medicines = [
   },
   {
     id: "phenylephrine-oral",
+    group: "respiratory",
     ar: "فينيل إفرين",
     en: "Phenylephrine (Oral)",
     aliases: ["فينيل افرين","فينايـل إيفرين","فينايل ايفرين","فينيليفرين","Phenylephrine HCl"],
@@ -1525,6 +1586,7 @@ const medicines = [
   },
   {
     id: "pseudoephedrine",
+    group: "respiratory",
     ar: "سودوإيفيدرين",
     en: "Pseudoephedrine",
     aliases: ["سودوافدرين","سودوافيدرين","بسودوافدرين"],
@@ -1550,6 +1612,7 @@ const medicines = [
   },
   {
     id: "xylometazoline",
+    group: "respiratory",
     ar: "زيلوميتازولين",
     en: "Xylometazoline",
     aliases: ["Otrivine","Otrivin Adult"],
@@ -1574,6 +1637,7 @@ const medicines = [
   },
   {
     id: "budesonide-nasal",
+    group: "respiratory",
     ar: "بوديزونيد بخاخ أنف",
     en: "Budesonide (Nasal)",
     aliases: ["رينوكورت","راينوكورت","بوديسونيد انفي"],
@@ -1598,6 +1662,7 @@ const medicines = [
   },
   {
     id: "dextromethorphan",
+    group: "respiratory",
     ar: "ديكستروميثورفان",
     en: "Dextromethorphan",
     aliases: [],
@@ -1622,6 +1687,7 @@ const medicines = [
   },
   {
     id: "chlorpheniramine",
+    group: "allergy",
     ar: "كلورفينيرامين",
     en: "Chlorpheniramine",
     aliases: ["كلورفينامين","Chlorphenamine","بيريتون"],
@@ -1646,6 +1712,7 @@ const medicines = [
   },
   {
     id: "folic-acid",
+    group: "supplements",
     ar: "حمض الفوليك",
     en: "Folic Acid",
     aliases: ["فوليك اسيد","الفوليك","فيتامين ب9","Vitamin B9","Folate"],
@@ -1670,6 +1737,7 @@ const medicines = [
   },
   {
     id: "ferrous-sulfate",
+    group: "supplements",
     ar: "كبريتات الحديد",
     en: "Ferrous Sulfate",
     aliases: ["حديد","عنصر الحديد","Iron","Ferrous sulphate","الحديد العنصري","Elemental iron"],
@@ -1694,6 +1762,7 @@ const medicines = [
   },
   {
     id: "vitamin-d3",
+    group: "supplements",
     ar: "فيتامين د",
     en: "Vitamin D3",
     aliases: ["فيتامين دال","فيتامين د٣","Vitamin D","Colecalciferol","Cholecalciferol"],
@@ -1718,6 +1787,7 @@ const medicines = [
   },
   {
     id: "gaviscon-dual-action-liquid",
+    group: "digestive",
     ar: "ألجينات الصوديوم ومضادات الحموضة",
     en: "Sodium Alginate Combination",
     aliases: ["جافيسكون","جافسكون","جيفيسكون","الجافيسكون","Gaviscon Double Action","ارتجاع","حموضة"],
@@ -1742,6 +1812,7 @@ const medicines = [
   },
   {
     id: "calcium-carbonate-antacid",
+    group: "digestive",
     ar: "كربونات الكالسيوم للحموضة",
     en: "Calcium Carbonate (Antacid)",
     aliases: ["كربونات الكالسيوم","كالسيوم كربونات","حموضة","Tums","تامز"],

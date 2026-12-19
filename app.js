@@ -35,6 +35,7 @@ function getSaved() {
 
 let saved = getSaved();
 const screenQueries = { children: "", maternal: "" };
+const screenGroups = { children: "all", maternal: "all" };
 let screen = "";
 let previousHash = "";
 
@@ -108,11 +109,11 @@ function home() {
     <div class="section-choices">
       <a href="#children">
         <img class="section-image" src="./DoseMark-Children.webp" width="768" height="1024" alt="">
-        <strong>جرعات الأطفال</strong>
+        <div class="section-copy"><strong>جرعات الأطفال</strong><small>احسب الجرعة حسب الدواء والتركيز</small></div>
       </a>
       <a href="#maternal">
         <img class="section-image" src="./DoseMark-Pregnancy.webp" width="768" height="1024" alt="">
-        <strong>الحمل والرضاعة</strong>
+        <div class="section-copy"><strong>الحمل والرضاعة</strong><small>راجع استخدام الدواء في الحمل والرضاعة</small></div>
       </a>
     </div>`;
 }
@@ -121,6 +122,8 @@ function picker(route) {
   const children = route === "children";
   const title = children ? "جرعات الأطفال" : "الحمل والرضاعة";
   const drugs = medicines.filter(med => children ? med.pediatric : med.pregnancy || med.lactation);
+  const availableGroups = therapeuticGroups.filter(group => drugs.some(med => med.group === group.id));
+  const filters = [{ id: "all", label: "الكل" }, ...availableGroups];
   main.innerHTML = `<section class="search-hero">
     <h1>${title}</h1>
     <div class="search-input">${icon("search")}
@@ -128,16 +131,22 @@ function picker(route) {
       <input id="drug-search" type="search" placeholder="الاسم التجاري أو المادة الفعالة" autocomplete="off">
     </div>
   </section>
-  <section aria-label="نتائج البحث"><div class="cards" id="matches" aria-live="polite"></div></section>`;
+  <div class="group-filters" id="drug-filters" role="group" aria-label="المجموعات العلاجية">
+    ${filters.map(group => `<button type="button" data-group="${group.id}" aria-pressed="${screenGroups[route] === group.id}">${group.label}</button>`).join("")}
+  </div>
+  <section class="catalog-results" id="matches" aria-label="نتائج البحث" aria-live="polite"></section>`;
 
   const search = document.querySelector("#drug-search");
   const results = document.querySelector("#matches");
+  const filterBar = document.querySelector("#drug-filters");
   search.value = screenQueries[route];
 
   function matches() {
     const term = normalized(search.value);
+    const selection = screenGroups[route];
     const hits = [];
     for (const med of drugs) {
+      if (selection !== "all" && med.group !== selection) continue;
       const brand = matchedBrand(med, term);
       const brandNames = (med.brands ?? []).flatMap(item => [item.name, ...item.aliases]);
       if ([med.ar, med.en, ...med.aliases, ...brandNames].some(name => normalized(name).includes(term))) {
@@ -149,10 +158,29 @@ function picker(route) {
 
   function showResults() {
     const list = matches();
-    results.innerHTML = list.length ? list.map(({ med, brand }) => drugCard(med, route, brand)).join("")
-      : '<p class="panel empty">الدواء مش موجود في القسم ده. جرّب اسم تاني أو المادة الفعالة.</p>';
+    if (!list.length) {
+      results.innerHTML = '<p class="panel empty">مفيش نتائج. جرّب اسم تاني أو اختار «الكل».</p>';
+      return;
+    }
+    results.innerHTML = availableGroups.map(group => {
+      const hits = list.filter(({ med }) => med.group === group.id);
+      if (!hits.length) return "";
+      return `<section class="drug-group" aria-labelledby="group-${group.id}">
+        <h2 id="group-${group.id}">${group.label}</h2>
+        <div class="cards">${hits.map(({ med, brand }) => drugCard(med, route, brand)).join("")}</div>
+      </section>`;
+    }).join("");
   }
 
+  filterBar.addEventListener("click", event => {
+    const button = event.target.closest("button[data-group]");
+    if (!button) return;
+    screenGroups[route] = button.dataset.group;
+    for (const filter of filterBar.querySelectorAll("button")) {
+      filter.setAttribute("aria-pressed", String(filter === button));
+    }
+    showResults();
+  });
   search.addEventListener("input", () => {
     screenQueries[route] = search.value;
     showResults();
@@ -593,7 +621,11 @@ function render() {
 
 main.addEventListener("click", event => {
   const newSearch = event.target.closest("[data-new-search]");
-  if (newSearch) screenQueries[newSearch.dataset.newSearch] = "";
+  if (newSearch) {
+    const route = newSearch.dataset.newSearch;
+    screenQueries[route] = "";
+    screenGroups[route] = "all";
+  }
   const button = event.target.closest("[data-save]");
   if (!button) return;
   const med = medicines.find(item => item.id === button.dataset.save);

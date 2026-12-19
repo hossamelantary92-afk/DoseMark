@@ -45,7 +45,7 @@ h1,h2,h3{line-height:1.38}
 #lactation-card{scroll-margin-block-start:max(4.5rem,env(safe-area-inset-top))}
 .search-hero{padding:1.65rem 1.75rem;margin-bottom:1rem;background:var(--ink);border-radius:1.25rem;color:var(--paper)}
 .search-hero h1{font-size:clamp(1.65rem,4vw,2.45rem);margin-bottom:.65rem}
-.search-input{display:flex;align-items:center;gap:.65rem;background:var(--paper);color:var(--teal);padding-inline:.95rem;border-radius:.92rem;max-width:35rem}
+.search-input{display:flex;align-items:center;gap:.65rem;background:var(--paper);color:var(--teal);padding-inline:.95rem;border-radius:.92rem}
 .search-input svg{flex:0 0 auto}
 .search-input input{width:100%;background:transparent;border:0;min-height:3.65rem;padding:.7rem .1rem;color:var(--ink)}
 .search-input input::placeholder{color:var(--muted)}
@@ -224,4 +224,27 @@ select[name="strength"]{direction:ltr;text-align:right;padding-right:.7rem;paddi
   .form-grid{grid-template-columns:1fr}
   .form-grid .wide{grid-column:auto}
   .mobile-navigation a{font-size:.69rem}
+}
+
+.section-copy{display:grid;gap:.2rem;padding:.8rem .45rem 1rem;text-align:center}
+.section-copy strong{display:block;min-height:0;padding:0}
+.section-copy small{color:var(--muted);font-size:.82rem;line-height:1.6}
+.group-filters{display:flex;flex-wrap:wrap;gap:.45rem;margin-block:0 1.25rem}
+.group-filters button{min-height:2.6rem;padding:.35rem .75rem;border:1px solid var(--line);
+  border-radius:999px;background:var(--paper);color:var(--ink);font-size:.84rem;font-weight:700}
+.group-filters button:hover{border-color:var(--teal)}
+.group-filters button[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:var(--paper)}
+.catalog-results{display:grid;gap:1.35rem}
+.drug-group{min-width:0}
+.drug-group h2{display:flex;align-items:center;gap:.55rem;margin:0 0 .6rem;font-size:1.17rem}
+.drug-group h2::before{content:"";width:.24rem;height:1.05em;border-radius:1rem;background:var(--teal)}
+@media(min-width:731px){
+  .main[data-screen="home"]{padding-top:clamp(2.15rem,5vw,4rem)}
+  .section-choices{max-width:56rem;gap:1.3rem}
+  .section-image{aspect-ratio:4/3;max-height:24rem;object-position:center 36%}
+}
+@media(max-width:730px){
+  .group-filters{gap:.35rem;margin-block-end:1rem}
+  .group-filters button{min-height:2.75rem;padding-inline:.63rem}
+  .catalog-results{gap:1.1rem}
 }
