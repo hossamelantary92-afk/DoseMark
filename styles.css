@@ -115,7 +115,7 @@ select[name="strength"]{direction:ltr;text-align:right;padding-right:.7rem;paddi
 .dose-equivalent{font-size:.86rem;color:var(--muted);margin-top:.15rem}
 .dose-equivalent bdi{color:var(--ink);font-weight:700}
 .dose-schedule{font-size:.89rem;color:var(--muted)}
-.dose-interval{padding:.05rem 0 .55rem}
+.dose-interval{text-align:center;padding:.05rem 0 .55rem}
 .dose-interval strong{color:var(--ink)}
 .dose-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;padding-top:.48rem;border-top:1px solid var(--line)}
 .dose-facts>div+div{padding-inline-start:.6rem;border-inline-start:1px solid var(--line)}
@@ -125,7 +125,6 @@ select[name="strength"]{direction:ltr;text-align:right;padding-right:.7rem;paddi
 .dose-details{padding:.6rem .95rem;background:var(--paper)}
 .dose-details summary{cursor:pointer;color:var(--teal);font-size:.89rem;font-weight:700}
 .dose-details p+p{margin-top:.3rem}
-.estimate-pill{background:var(--amber);color:var(--amber-ink)}
 .numeric-unit{white-space:nowrap}
 .sources{border-top:1px solid var(--line);padding-top:.54rem;margin-top:.74rem}
 .sources summary{color:var(--teal);cursor:pointer;font-weight:700;font-size:.92rem}

@@ -275,7 +275,7 @@ function bindCalculator(rule) {
     const volume = measurableVolume(result.ml, rule.volumeIncrementMl);
     present(`<div class="dose-summary">
         <span>تركيز العبوة ${latin(strengthText(strength))}</span>
-        <span class="pill ${usesEstimatedWeight ? "estimate-pill" : ""}">وزن ${usesEstimatedWeight ? "تقديري" : "مقاس"} ${amount(weight)} كجم</span>
+        ${usesEstimatedWeight ? "" : `<span class="pill">وزن مقاس ${amount(weight)} كجم</span>`}
       </div>
       <div class="dose-metrics">
         <div class="dose-volume" dir="ltr">${amount(volume)} <span>mL</span></div>
