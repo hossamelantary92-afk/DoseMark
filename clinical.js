@@ -27,7 +27,11 @@ const references = {
   usClarithromycin: { title: "DailyMed (الولايات المتحدة) • Clarithromycin", url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=fad1e5a3-59f9-4868-9937-d3b061ab8f00" },
   usCefaclor: { title: "DailyMed (الولايات المتحدة) • Cefaclor", url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=224af904-38f3-4210-a750-e21006db4c66" },
   usFexofenadine: { title: "DailyMed (الولايات المتحدة) • Children’s Allegra Allergy", url: "https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?audience=consumer&setid=e2bd23c7-dfba-463a-adbe-2183970da740" },
-  usLevocetirizine: { title: "DailyMed (الولايات المتحدة) • Xyzal Oral Solution", url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1673f7ff-0c7c-4403-86cf-c05eb1475222" }
+  usLevocetirizine: { title: "DailyMed (الولايات المتحدة) • Xyzal Oral Solution", url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1673f7ff-0c7c-4403-86cf-c05eb1475222" },
+  edaSultamicillin: { title: "الهيئة المصرية للدواء • Sultamicillin", url: "https://www.edaegypt.gov.eg/media/pihdjlxg/eda-antimicrobial-formulary-15january23__compressed.pdf#page=372" },
+  pfizerSultamicillin: { title: "Pfizer Hong Kong • Unasyn الفموي", url: "https://labeling.pfizer.com/ShowLabeling.aspx?id=13997" },
+  edaCephradine: { title: "الهيئة المصرية للدواء • Cephradine", url: "https://www.edaegypt.gov.eg/media/pihdjlxg/eda-antimicrobial-formulary-15january23__compressed.pdf#page=223" },
+  hpraCephradine: { title: "HPRA (أيرلندا) • Velosef", url: "https://assets.hpra.ie/products/Human/12750/LicenseSPC_PA0002-014-004_17052010221704.pdf" }
 };
 
 const medicines = [
@@ -402,6 +406,48 @@ const medicines = [
       notes: "النشرة تمنع الاستخدام عند وجود قصور كُلوي للأطفال من 6 شهور إلى 11 سنة. في عمر 12 سنة يلزم مراجعة الجرعة عند القصور الكُلوي.",
       references: ["usLevocetirizine"]
     }
+  },
+  {
+    id: "sultamicillin",
+    ar: "سولتاميسيلين",
+    en: "Sultamicillin",
+    aliases: ["سلطاميسيلين", "سولتاميسيللين"],
+    brands: [{ name: "Unasyn", aliases: ["يوناسين", "يوناسن", "أوناسين"] }],
+    pediatric: {
+      indication: "معلّق فموي · حسب الوصفة",
+      strengths: [{ mg: 250, ml: 5 }],
+      minAgeMonths: 6,
+      maxAgeMonths: 155,
+      mgPerKgPerDayRange: [25, 50],
+      fixedDoseFromWeight: { kg: 30, mgPerDose: [375, 750] },
+      dosesPerDay: 2,
+      intervalHours: [12],
+      notes: "الحساب على أساس Sultamicillin. عند 30 كجم يبدأ نطاق الجرعة الثابتة حسب النشرة. القصور الكُلوي يستلزم مراجعة التكرار.",
+      references: ["edaSultamicillin", "pfizerSultamicillin"]
+    }
+  },
+  {
+    id: "cephradine",
+    ar: "سيفرادين",
+    en: "Cephradine",
+    aliases: ["Cefradine"],
+    brands: [{ name: "Velosef", aliases: ["فيلوسيف", "فيلوسف"] }],
+    pediatric: {
+      indication: "معلّق فموي · نظام كل 12 ساعة",
+      strengths: [{ mg: 125, ml: 5 }, { mg: 250, ml: 5 }],
+      minAgeMonths: 12,
+      maxAgeMonths: 155,
+      maxMgPerDay: 4000,
+      dosesPerDay: 2,
+      intervalHours: [12],
+      regimenLabel: "الحالة في الوصفة",
+      regimens: [
+        { label: "النظام المعتاد", indication: "النظام المعتاد للعدوى الحسّاسة", mgPerKgPerDayRange: [25, 50] },
+        { label: "التهاب الأذن الوسطى", indication: "التهاب الأذن الوسطى", mgPerKgPerDayRange: [75, 100] }
+      ],
+      notes: "النطاق هنا لنظام كل 12 ساعة. القصور الكُلوي قد يحتاج تعديل الجرعة أو التكرار.",
+      references: ["edaCephradine", "hpraCephradine"]
+    }
   }
 ];
 
@@ -426,10 +472,32 @@ function pediatricDose(rule, age, weight, strength) {
     rule.maxMgPerKgPerDay === undefined ? Infinity : weight * rule.maxMgPerKgPerDay
   );
   const dailyTarget = rule.mgPerKgPerDay === undefined ? undefined : weight * rule.mgPerKgPerDay;
-  const target = band?.mg ?? (dailyTarget === undefined ? weight * rule.mgPerKg : dailyTarget / count);
+  const target = band?.mg ?? rule.fixedMgPerDose ?? (dailyTarget === undefined ? weight * rule.mgPerKg : dailyTarget / count);
   const mg = Math.min(target, rule.maxMgPerDose ?? Infinity, allowedDaily / count);
   const dailyMg = band?.maxMgPerDay ?? Math.min(mg * count, allowedDaily);
   return { mg, ml: mg / (strength.mg / strength.ml), dailyMg };
+}
+
+function pediatricDoseOptions(rule, age, weight, strength) {
+  const weightTier = rule.fixedDoseFromWeight;
+  if (weightTier && weight >= weightTier.kg) {
+    return {
+      range: weightTier.mgPerDose,
+      unit: "mg/dose",
+      doses: weightTier.mgPerDose.map(fixedMgPerDose =>
+        pediatricDose({ ...rule, fixedMgPerDose }, age, weight, strength))
+    };
+  }
+  const range = rule.mgPerKgPerDayRange;
+  if (range) {
+    return {
+      range,
+      unit: "mg/kg/day",
+      doses: range.map(mgPerKgPerDay =>
+        pediatricDose({ ...rule, mgPerKgPerDay }, age, weight, strength))
+    };
+  }
+  return { doses: [pediatricDose(rule, age, weight, strength)] };
 }
 
 function measurableVolume(ml, increment) {

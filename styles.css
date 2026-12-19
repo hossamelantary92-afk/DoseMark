@@ -153,6 +153,7 @@ select[name="strength"]{direction:ltr;text-align:right;padding-right:.7rem;paddi
   background:#eaf5ef;border:1px solid #dcece3}
 .dose-volume{display:flex;align-items:baseline;justify-content:center;gap:.4rem;
   font:750 clamp(2.55rem,7vw,3.15rem)/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)}
+.dose-volume-range{font-size:clamp(1.75rem,6.8vw,2.62rem)}
 .dose-volume span{font-size:.4em;color:var(--teal)}
 .dose-equivalent{margin-top:.31rem;font-size:.85rem;color:var(--muted)}
 .dose-equivalent bdi{color:var(--ink);font-weight:700}
