@@ -40,7 +40,7 @@ let previousHash = "";
 function saveButton(med) {
   const selected = saved.includes(med.id);
   const title = selected ? "إزالة من المحفوظات" : "حفظ الدواء";
-  return `<button type="button" class="save-button ${selected ? "marked" : ""}" data-save="${med.id}" aria-label="${title}، ${med.ar}" title="${title}" aria-pressed="${selected}">${icon("bookmark")}</button>`;
+  return `<button type="button" class="save-button ${selected ? "marked" : ""}" data-save="${med.id}" aria-label="${title}، ${med.en}" title="${title}" aria-pressed="${selected}">${icon("bookmark")}</button>`;
 }
 
 function sourceLinks(ids) {
@@ -64,9 +64,6 @@ function navState(route) {
       `<a href="#${key}" ${key === route ? 'aria-current="page"' : ""}>${icon(symbol)}<span>${title}</span></a>`
     ).join("");
   }
-  const reference = document.querySelector(".header-reference");
-  if (route === "references") reference.setAttribute("aria-current", "page");
-  else reference.removeAttribute("aria-current");
 }
 
 function normalized(value) {
@@ -84,7 +81,7 @@ function drugCard(med, route) {
   return `<article class="drug-card">
     <a class="drug-open" href="${drugRoute(med, route)}">
       <span class="icon-tile">${icon("flask")}</span>
-      <span><strong>${med.ar}</strong><small dir="ltr">${med.en}</small></span>
+      <strong lang="en" dir="ltr">${med.en}</strong>
     </a>
     ${saveButton(med)}
   </article>`;
@@ -93,8 +90,8 @@ function drugCard(med, route) {
 function home() {
   main.innerHTML = `<h1 class="home-title">اختار القسم</h1>
   <div class="section-choices">
-    <a href="#children"><span class="icon-tile">${icon("calculator")}</span><strong>جرعات الأطفال</strong></a>
-    <a href="#maternal"><span class="icon-tile">${icon("shield")}</span><strong>الحمل والرضاعة</strong></a>
+    <a href="#children"><span class="section-image children-image" aria-hidden="true"></span><strong>جرعات الأطفال</strong></a>
+    <a href="#maternal"><span class="section-image maternal-image" aria-hidden="true"></span><strong>الحمل والرضاعة</strong></a>
   </div>`;
 }
 
@@ -145,7 +142,7 @@ function pageHeading(title, description, symbol) {
 function medicineHeading(med, route) {
   return `<div class="medicine-heading">
     <a class="change-drug" href="#${route}" data-new-search="${route}">${icon("search")} دواء آخر</a>
-    <div class="panel-title"><div><h1>${med.ar}</h1><p dir="ltr">${med.en}</p></div>${saveButton(med)}</div>
+    <div class="panel-title"><h1 lang="en" dir="ltr">${med.en}</h1>${saveButton(med)}</div>
   </div>`;
 }
 
@@ -251,8 +248,8 @@ function bindCalculator(rule) {
       <p class="result-note">لكل جرعة · وزن ${amount(weight)} كجم</p>
       <dl class="detail-list"><div><dt>التكرار</dt><dd>كل ${latin(rule.intervalHours.join("–"))} ساعات عند الحاجة</dd></div>
       <div><dt>الحد خلال 24 ساعة</dt><dd>${amount(rule.maxDoses)} جرعات · ${latin(format.format(result.dailyMg) + " mg")}</dd></div></dl>
-      <details class="sources"><summary>التفاصيل والمراجع</summary>
-        <p class="result-note">${rule.form} · ${rule.indications.join(" أو ")}. أكّد التركيز وأداة القياس، وراجع أي دواء تاني فيه باراسيتامول.</p>
+      <details class="sources"><summary>التفاصيل</summary>
+        <p class="result-note">${rule.form} · ${rule.indications.join(" أو ")}. أكّد التركيز وأداة القياس، وراجع أي دواء تاني فيه <bdi lang="en" dir="ltr">${rule.activeIngredient}</bdi>.</p>
         ${sourceLinks([...rule.references, "apls", "weight"])}
       </details>`);
   });
@@ -268,7 +265,7 @@ function pregnancyCard(med) {
       ${first ? alertBox(first.level, first.title, first.description) : ""}
     </div>
     <div class="category"><span>التصنيف الأسترالي <bdi dir="ltr">(TGA)</bdi></span><strong>${record.category}</strong></div>
-    <details class="sources"><summary>التفاصيل والمراجع</summary>
+    <details class="sources"><summary>التفاصيل</summary>
       <p class="result-note">التصنيف للمنتج الفموي الوارد في النشرة.</p>
       ${sourceLinks(record.sources)}
     </details>
@@ -320,7 +317,7 @@ function savedDrugs() {
 }
 
 function referencesPage() {
-  main.innerHTML = `${pageHeading("المراجع", "كل بطاقة دواء بتعرض المصادر الخاصة بتوصيتها.", "book")}
+  main.innerHTML = `${pageHeading("المصادر", "مصادر توصيات بطاقات الأدوية.", "book")}
     <div class="workspace"><section class="panel"><h2>جرعات الأطفال</h2>${sourceLinks(["paed", "sfda", "apls", "weight"])}</section>
     <section class="panel"><h2>الحمل والرضاعة</h2>${sourceLinks(["tgaPara", "tga", "panadol", "brufen", "fdaNsaid", "bumpsIbu", "lactPara", "lactIbu", "spsIbu"])}</section></div>`;
 }

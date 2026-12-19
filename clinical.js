@@ -3,16 +3,16 @@
 const references = {
   apls: { title: "NSW • معادلات APLS لتقدير الوزن", url: "https://www.connectivity.org.au/wp-content/uploads/2021/09/NSW-Rural-Paediatric-Emergency-Clinical-Guidelines-Third-Edition-GL2021_011.pdf#page=16" },
   weight: { title: "NSW Health • استخدام الوزن المقاس", url: "https://cec.health.nsw.gov.au/therapeutics-safety/resources/weight-based-medicine-dosing" },
-  paed: { title: "bpacnz • جرعات باراسيتامول للأطفال", url: "https://bpac.org.nz/2018/paracetamol.aspx" },
+  paed: { title: "bpacnz • جرعات Paracetamol للأطفال", url: "https://bpac.org.nz/2018/paracetamol.aspx" },
   sfda: { title: "الهيئة السعودية للغذاء والدواء • التحقق من التركيز", url: "https://www.sfda.gov.sa/sites/default/files/2025-10/Paracetamol%20SFDA%20Drug%20Safety%20Communication.pdf" },
   tga: { title: "TGA • معنى فئات الحمل", url: "https://www.tga.gov.au/resources/health-professional-information-and-resources/australian-categorisation-system-prescribing-medicines-pregnancy" },
   panadol: { title: "النشرة الأسترالية لـPanadol Tablets", url: "https://apps.medicines.org.au/files/gcppbase.pdf" },
-  tgaPara: { title: "TGA • باراسيتامول في الحمل", url: "https://www.tga.gov.au/news/media-releases/paracetamol-use-pregnancy" },
+  tgaPara: { title: "TGA • Paracetamol في الحمل", url: "https://www.tga.gov.au/news/media-releases/paracetamol-use-pregnancy" },
   brufen: { title: "النشرة الأسترالية لـBrufen الفموي", url: "https://apps.medicines.org.au/files/gopbrufe.pdf" },
   fdaNsaid: { title: "FDA • مضادات الالتهاب والحمل", url: "https://www.fda.gov/drugs/drug-safety-and-availability/fda-recommends-avoiding-use-nsaids-pregnancy-20-weeks-or-later-because-they-can-result-low-amniotic" },
-  bumpsIbu: { title: "BUMPS • الإيبوبروفين في الحمل", url: "https://www.medicinesinpregnancy.org/leaflets-a-z/ibuprofen/" },
-  lactPara: { title: "LactMed • باراسيتامول والرضاعة", url: "https://www.ncbi.nlm.nih.gov/books/NBK501194/" },
-  lactIbu: { title: "LactMed • إيبوبروفين والرضاعة", url: "https://www.ncbi.nlm.nih.gov/books/NBK500986/" },
+  bumpsIbu: { title: "BUMPS • Ibuprofen في الحمل", url: "https://www.medicinesinpregnancy.org/leaflets-a-z/ibuprofen/" },
+  lactPara: { title: "LactMed • Paracetamol والرضاعة", url: "https://www.ncbi.nlm.nih.gov/books/NBK501194/" },
+  lactIbu: { title: "LactMed • Ibuprofen والرضاعة", url: "https://www.ncbi.nlm.nih.gov/books/NBK500986/" },
   spsIbu: { title: "NHS SPS • مضادات الالتهاب والرضاعة", url: "https://www.sps.nhs.uk/articles/using-nsaids-during-breastfeeding/" }
 };
 
@@ -24,6 +24,7 @@ const medicines = [
     aliases: ["acetaminophen", "panadol", "fevadol", "tylenol", "calpol", "بنادول", "بانادول", "فيفادول", "أسيتامينوفين", "أدول"],
     pediatric: {
       form: "سائل فموي، مادة فعالة واحدة",
+      activeIngredient: "Paracetamol",
       indications: ["حرارة", "ألم"],
       strengths: [{ mg: 120, ml: 5 }, { mg: 160, ml: 5 }, { mg: 250, ml: 5 }, { mg: 100, ml: 1 }],
       minAgeMonths: 24,
@@ -70,7 +71,7 @@ const medicines = [
             description: "الاستخدام من الأسبوع 20 يحتاج توجيهًا طبيًا بسبب خطر التأثير على كُلى الجنين وقلة السائل الأمنيوسي." };
         }
         return { level: "warning", title: "راجِع الطبيب قبل الاستخدام",
-          description: "الإيبوبروفين مش خيار للاستخدام الذاتي أثناء الحمل. من الأسبوع 20 يزيد القلق على كُلى الجنين والسائل الأمنيوسي." };
+          description: "راجع الطبيب قبل استعمال الدواء أثناء الحمل. من الأسبوع 20 يزيد القلق على كُلى الجنين والسائل الأمنيوسي." };
       }
     },
     lactation: {
