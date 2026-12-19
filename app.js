@@ -4,7 +4,6 @@ const main = document.querySelector("#main");
 const status = document.querySelector("#status");
 const logoPath = "./assets/logo.png";
 const navigation = [
-  ["search", "البحث", "search"],
   ["children", "جرعات الأطفال", "calculator"],
   ["maternal", "الحمل والرضاعة", "shield"],
   ["saved", "المحفوظات", "bookmark"]
@@ -34,7 +33,7 @@ function getSaved() {
 }
 
 let saved = getSaved();
-let screenQueries = { search: "", children: "", maternal: "" };
+const screenQueries = { children: "", maternal: "" };
 let screen = "";
 let previousHash = "";
 
@@ -76,14 +75,14 @@ function normalized(value) {
     .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/\s+/g, " ");
 }
 
-function drugRoute(med, route, mode) {
-  if (route === "children" || (route === "search" && med.pediatric)) return `#children/${med.id}`;
-  return `#maternal/${med.id}/${mode}`;
+function drugRoute(med, route) {
+  const section = route ?? (med.pediatric ? "children" : "maternal");
+  return `#${section}/${med.id}`;
 }
 
-function drugCard(med, route, mode) {
+function drugCard(med, route) {
   return `<article class="drug-card">
-    <a class="drug-open" href="${drugRoute(med, route, mode)}">
+    <a class="drug-open" href="${drugRoute(med, route)}">
       <span class="icon-tile">${icon("flask")}</span>
       <span><strong>${med.ar}</strong><small dir="ltr">${med.en}</small></span>
     </a>
@@ -91,19 +90,25 @@ function drugCard(med, route, mode) {
   </article>`;
 }
 
-function picker(route, mode = "pregnancy") {
-  const labels = { search: "ابحث عن دواء", children: "جرعات الأطفال", maternal: "الحمل والرضاعة" };
-  const drugs = medicines.filter(med => route === "search" ||
-    (route === "children" ? med.pediatric : med[mode]));
-  const switcher = route === "maternal" ? medicineTabs(null, mode) : "";
+function home() {
+  main.innerHTML = `<h1 class="home-title">اختار القسم</h1>
+  <div class="section-choices">
+    <a href="#children"><span class="icon-tile">${icon("calculator")}</span><strong>جرعات الأطفال</strong></a>
+    <a href="#maternal"><span class="icon-tile">${icon("shield")}</span><strong>الحمل والرضاعة</strong></a>
+  </div>`;
+}
+
+function picker(route) {
+  const children = route === "children";
+  const title = children ? "جرعات الأطفال" : "الحمل والرضاعة";
+  const drugs = medicines.filter(med => children ? med.pediatric : med.pregnancy || med.lactation);
   main.innerHTML = `<section class="search-hero">
-    <h1>${labels[route]}</h1>
+    <h1>${title}</h1>
     <div class="search-input">${icon("search")}
       <label class="sr-only" for="drug-search">اسم الدواء أو المادة الفعالة</label>
       <input id="drug-search" type="search" placeholder="اكتب اسم الدواء أو المادة الفعالة" autocomplete="off">
     </div>
   </section>
-  ${switcher}
   <section aria-label="نتائج البحث"><div class="cards" id="matches" aria-live="polite"></div></section>`;
 
   const search = document.querySelector("#drug-search");
@@ -117,8 +122,8 @@ function picker(route, mode = "pregnancy") {
 
   function showResults() {
     const list = matches();
-    results.innerHTML = list.length ? list.map(med => drugCard(med, route, mode)).join("")
-      : '<p class="panel empty">الدواء مش موجود. جرّب اسم تاني أو المادة الفعالة.</p>';
+    results.innerHTML = list.length ? list.map(med => drugCard(med, route)).join("")
+      : '<p class="panel empty">الدواء مش موجود في القسم ده. جرّب اسم تاني أو المادة الفعالة.</p>';
   }
 
   search.addEventListener("input", () => {
@@ -128,7 +133,7 @@ function picker(route, mode = "pregnancy") {
   search.addEventListener("keydown", event => {
     if (event.key !== "Enter") return;
     const list = matches();
-    if (list.length === 1) location.hash = drugRoute(list[0], route, mode).slice(1);
+    if (list.length === 1) location.hash = drugRoute(list[0], route).slice(1);
   });
   showResults();
 }
@@ -137,24 +142,10 @@ function pageHeading(title, description, symbol) {
   return `<div class="page-heading"><span class="icon-tile">${icon(symbol)}</span><div><h1>${title}</h1><p>${description}</p></div></div>`;
 }
 
-function medicineTabs(med, active) {
-  const options = med ? [
-    med.pediatric && ["children", "الأطفال", `#children/${med.id}`],
-    med.pregnancy && ["pregnancy", "الحمل", `#maternal/${med.id}/pregnancy`],
-    med.lactation && ["lactation", "الرضاعة", `#maternal/${med.id}/lactation`]
-  ].filter(Boolean) : [
-    ["pregnancy", "الحمل", "#maternal"],
-    ["lactation", "الرضاعة", "#maternal/-/lactation"]
-  ];
-  return `<nav class="mode-links" aria-label="الحالة">${options.map(([key, label, url]) =>
-    `<a href="${url}" ${key === active ? 'aria-current="page"' : ""}>${label}</a>`).join("")}</nav>`;
-}
-
-function medicineHeading(med, active) {
+function medicineHeading(med, route) {
   return `<div class="medicine-heading">
-    <a class="change-drug" href="#search">${icon("search")} دواء آخر</a>
+    <a class="change-drug" href="#${route}" data-new-search="${route}">${icon("search")} دواء آخر</a>
     <div class="panel-title"><div><h1>${med.ar}</h1><p dir="ltr">${med.en}</p></div>${saveButton(med)}</div>
-    ${medicineTabs(med, active)}
   </div>`;
 }
 
@@ -270,7 +261,8 @@ function bindCalculator(rule) {
 function pregnancyCard(med) {
   const record = med.pregnancy;
   const first = record.requiresWeek ? "" : record.review();
-  return `<section class="panel maternal-card">
+  return `<section class="panel maternal-card" id="pregnancy-card" aria-labelledby="pregnancy-title">
+    <h2 id="pregnancy-title">الحمل</h2>
     ${record.requiresWeek ? '<label>أسبوع الحمل<input id="pregnancy-week" inputmode="numeric" placeholder="مثال 22" autocomplete="off"></label>' : ""}
     <div id="pregnancy-output" aria-live="polite">
       ${first ? alertBox(first.level, first.title, first.description) : ""}
@@ -285,7 +277,8 @@ function pregnancyCard(med) {
 
 function lactationCard(med) {
   const record = med.lactation;
-  return `<section class="panel maternal-card">
+  return `<section class="panel maternal-card" id="lactation-card" aria-labelledby="lactation-title">
+    <h2 id="lactation-title">الرضاعة</h2>
     ${alertBox("info", record.title, record.milk)}
     <details class="sources"><summary>لو الرضيع خديج أو عنده مشكلة صحية</summary>
       <p class="result-note">الحالة تحتاج مراجعة فردية قبل اختيار الدواء.</p>
@@ -294,13 +287,12 @@ function lactationCard(med) {
   </section>`;
 }
 
-function maternal(med, mode) {
-  if (!med) return picker("maternal", mode);
-  if (!med[mode]) {
-    main.innerHTML = `${medicineHeading(med, mode)}<p class="panel empty">التوصية لسه مش متاحة للحالة دي.</p>`;
-    return;
-  }
-  main.innerHTML = medicineHeading(med, mode) + (mode === "pregnancy" ? pregnancyCard(med) : lactationCard(med));
+function maternal(med) {
+  if (!med) return picker("maternal");
+  main.innerHTML = medicineHeading(med, "maternal") + `<div class="workspace maternal-workspace">
+    ${med.pregnancy ? pregnancyCard(med) : ""}
+    ${med.lactation ? lactationCard(med) : ""}
+  </div>`;
   const week = document.querySelector("#pregnancy-week");
   if (week) {
     week.addEventListener("input", () => {
@@ -323,8 +315,8 @@ function maternal(med, mode) {
 function savedDrugs() {
   const list = medicines.filter(item => saved.includes(item.id));
   main.innerHTML = `${pageHeading("المحفوظات", "الأدوية اللي اخترت ترجع لها بسرعة على الجهاز ده.", "bookmark")}
-    ${list.length ? `<div class="cards">${list.map(med => drugCard(med, "search", "pregnancy")).join("")}</div>`
-    : '<section class="panel empty"><p>لسه مفيش أدوية محفوظة.</p><a class="action-link" href="#search">ابحث عن دواء</a></section>'}`;
+    ${list.length ? `<div class="cards">${list.map(med => drugCard(med)).join("")}</div>`
+    : '<section class="panel empty"><p>لسه مفيش أدوية محفوظة.</p><a class="action-link" href="#home">اختار القسم</a></section>'}`;
 }
 
 function referencesPage() {
@@ -335,24 +327,29 @@ function referencesPage() {
 
 function render() {
   const [requested, id, mode] = location.hash.slice(1).split("/");
-  screen = ["children", "maternal", "saved", "references"].includes(requested) ? requested : "search";
+  screen = ["children", "maternal", "saved", "references"].includes(requested) ? requested : "home";
   let med = medicines.find(item => item.id === id);
   if (screen === "children" && !med?.pediatric) med = undefined;
   if (screen === "maternal" && !med?.pregnancy && !med?.lactation) med = undefined;
   navState(screen);
   if (screen === "children") children(med);
-  else if (screen === "maternal") maternal(med, mode === "lactation" ? "lactation" : "pregnancy");
+  else if (screen === "maternal") maternal(med);
   else if (screen === "saved") savedDrugs();
   else if (screen === "references") referencesPage();
-  else picker("search");
+  else home();
   if (previousHash && previousHash !== location.hash) {
     window.scrollTo({ top: 0, behavior: "instant" });
     main.focus({ preventScroll: true });
   }
-  previousHash = location.hash || "#search";
+  if (screen === "maternal" && mode === "lactation") {
+    document.querySelector("#lactation-card")?.scrollIntoView({ block: "start" });
+  }
+  previousHash = location.hash || "#home";
 }
 
 main.addEventListener("click", event => {
+  const newSearch = event.target.closest("[data-new-search]");
+  if (newSearch) screenQueries[newSearch.dataset.newSearch] = "";
   const button = event.target.closest("[data-save]");
   if (!button) return;
   const med = medicines.find(item => item.id === button.dataset.save);
